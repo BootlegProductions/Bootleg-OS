@@ -2,6 +2,8 @@
 
 [Bootleg OS](https://bootlegproductions.github.io/Bootleg-OS/) is the Bootleg Productions portfolio, blog and browser app collection. The public site is served from the root of the `main` branch by GitHub Pages.
 
+For a quick review of recent site updates, see the [changelog](CHANGELOG.md).
+
 ## Work on the site
 
 Run a local web server from the repository root. For example, if Python is installed:
