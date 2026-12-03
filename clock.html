@@ -7,7 +7,7 @@
     <link rel="canonical" href="https://bootlegproductions.github.io/Bootleg-OS/clock.html">
     <meta name="description" content="Animated analogue local clock and RGB world clocks.">
     <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg?v=3">
-    <link rel="stylesheet" href="css/style.css?v=css-clean-1">
+    <link rel="stylesheet" href="css/style.css?v=world-clock-keys-1">
   <link rel="stylesheet" href="css/app-layout.css?v=desktop-icons-1">
   </head>
   <body>
@@ -404,10 +404,11 @@
             <div>
               <span class="eyebrow">Time zone explorer</span>
               <h2 id="world-time-title">Around the world, right now.</h2>
-              <p>Select a country on the map to see its current time. Use the list for smaller places. The coloured bands show approximate hour zones; national time zones can follow different borders.</p>
+              <p>Select a country on the map to see its current time. Use the country list below for smaller places or to skip the map. The coloured bands show approximate hour zones; national time zones can follow different borders.</p>
             </div>
           </div>
-          <div class="world-map-scroll">
+          <p class="world-map-hint" id="world-map-hint">On a narrow screen, swipe sideways to see more of the map. With a keyboard, focus the map frame and use the arrow keys.</p>
+          <div class="world-map-scroll" role="region" aria-label="Scrollable world map" aria-describedby="world-map-hint" tabindex="0">
             <svg id="world-time-map" class="world-time-map" viewbox="0 0 1000 500" role="group" aria-label="Interactive world map of countries and approximate time zone bands"></svg>
           </div>
           <div class="world-map-key">

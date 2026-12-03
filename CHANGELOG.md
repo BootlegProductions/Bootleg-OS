@@ -15,3 +15,6 @@ A quick, newest-first record of site updates. The [README](README.md) explains w
 - **Apps:** Made each app card a full-card link and lined up all nine app icons with their page titles.
 - **Desktop:** Restored the original wide homepage welcome and reel without bringing back the badges. Kept the compact mobile homepage and clickable shortcuts, and spaced app header icons farther right on desktop.
 - **Projects:** Gave the intro and category headings retro window title bars without changing the project cards or their order.
+- **Bootleg.log:** Added an article on vibe coding, with an example from Bootleg OS and a checklist for testing before publishing.
+- **World Clock:** Added a scroll hint and keyboard focus to the world map frame.
+- **Projects:** Opened a Playable Games section with the existing browser-native Prism Break demo and its cabinet build story.

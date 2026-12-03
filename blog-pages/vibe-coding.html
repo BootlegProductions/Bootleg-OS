@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>
+   What is vibe coding? From quick prototype to a site you can maintain — Bootleg OS
+  </title>
+  <meta content="How people build with AI by describing what they want, where that helps, and what to check before the prototype becomes a real website." name="description"/>
+  <link href="https://bootlegproductions.github.io/Bootleg-OS/blog-pages/vibe-coding.html" rel="canonical"/>
+  <meta content="What is vibe coding? From quick prototype to a site you can maintain" property="og:title"/>
+  <meta content="How people build with AI by describing what they want, where that helps, and what to check before the prototype becomes a real website." property="og:description"/>
+  <meta content="article" property="og:type"/>
+  <meta content="https://bootlegproductions.github.io/Bootleg-OS/blog-pages/vibe-coding.html" property="og:url"/>
+  <meta content="https://bootlegproductions.github.io/Bootleg-OS/assets/blog/photos/bootleg-os-welcome.webp" property="og:image"/>
+  <meta content="summary_large_image" name="twitter:card"/>
+  <meta content="2026-12-03" property="article:published_time"/>
+  <meta content="2026-12-03" property="article:modified_time"/>
+  <link href="../assets/brand/favicon.svg?v=3" rel="icon" type="image/svg+xml"/>
+  <link href="../css/style.css?v=editorial-7" rel="stylesheet"/>
+  <link href="../css/blog-editorial.css?v=editorial-7" rel="stylesheet"/>
+ </head>
+ <body class="blog-editorial">
+  <header class="site-header">
+   <div class="shell topbar">
+    <a class="brand" href="../index.html">
+     <img alt="Bootleg logo" src="../assets/brand/bootleg-logo.jpg"/>
+     <span>
+      <strong>
+       Bootleg Productions
+      </strong>
+      <span>
+       Creative Hub / BOOTLEG OS
+      </span>
+     </span>
+    </a>
+    <nav class="nav">
+     <a href="../index.html">
+      Home
+     </a>
+     <a href="../projects.html">
+      Projects
+     </a>
+     <a href="../gallery.html">
+      Gallery
+     </a>
+     <div class="nav-dropdown">
+      <a class="nav-apps-link" href="../applications.html">
+       Apps
+       <span class="nav-caret">
+        ▾
+       </span>
+      </a>
+      <div class="nav-dropdown-menu">
+       <a href="../applications.html">
+        All Apps
+       </a>
+       <a href="../weather.html">
+        Weather
+       </a>
+       <a href="../clock.html">
+        World Clock
+       </a>
+       <a href="../radio.html">
+        Pirate Radio
+       </a>
+       <a href="../utilities.html">
+        Image Tools
+       </a>
+       <a href="../pixel-studio.html">
+        Pixel Studio
+       </a>
+       <a href="../video-compressor.html">
+        Video Compressor
+       </a>
+       <a href="../archive-scraper.html">
+        Archive Scraper
+       </a>
+       <a href="../youtube-downloader.html">
+        Video Converter
+       </a>
+      </div>
+     </div>
+     <a href="../blog.html">
+      Blog
+     </a>
+     <a href="../contact.html">
+      Contact
+     </a>
+    </nav>
+    <div class="mini-radio">
+     <div class="radio-screen">
+      <span class="frequency">
+       89.5 FM
+      </span>
+      <span class="station">
+       Pirate Radio
+      </span>
+     </div>
+     <img alt="Pirate Radio" class="radio-base" src="../assets/radio/radio-base.png"/>
+     <button class="dial volume-dial" title="Volume">
+      <span class="dial-rotator">
+       <img alt="" src="../assets/radio/radio-volume.webp"/>
+      </span>
+     </button>
+     <button class="dial tuning-dial" title="Tune station">
+      <span class="dial-rotator">
+       <img alt="" src="../assets/radio/radio-tuning.webp"/>
+      </span>
+     </button>
+    </div>
+   </div>
+  </header>
+  <main class="shell blog-post-shell">
+   <a class="btn blog-back-button" href="../blog.html">
+    ← Back to Bootleg.log
+   </a>
+   <header class="editorial-heading">
+    <div class="editorial-heading-copy">
+     <div class="editorial-kicker">
+      <img alt="" class="editorial-brandmark" src="../assets/brand/favicon.svg?v=3">
+      <span class="eyebrow">
+       Technology / Bootleg.log
+      </span>
+     </div>
+     <h1>
+      What is vibe coding? From quick prototype to a site you can maintain
+     </h1>
+     <p class="blog-lead">
+      How people build with AI by describing what they want, where that helps, and what to check before the prototype becomes a real website.
+     </p>
+     <p class="editorial-meta">
+      Bootleg.log
+      <span>
+       ·
+      </span>
+      Updated
+      <time datetime="2026-12-03">
+       3 December 2026
+      </time>
+      <span>
+       ·
+      </span>
+      About 4 min read
+     </p>
+    </div>
+    <details class="post-toc" hidden="">
+     <summary class="window-bar">
+      <span aria-hidden="true" class="lights">
+       <span>
+       </span>
+       <span>
+       </span>
+       <span>
+       </span>
+      </span>
+      <span>
+       contents.exe
+       <span class="toc-label">
+        / In this article
+       </span>
+      </span>
+     </summary>
+     <ol data-article-toc="">
+     </ol>
+    </details>
+   </header>
+   <div class="blog-reading-grid">
+    <article class="panel blog-post">
+     <figure class="blog-hero-image">
+      <a href="../assets/blog/photos/bootleg-os-welcome.webp">
+       <img alt="The Bootleg OS welcome window with large lettering and the pink Bootleg Girl illustration" fetchpriority="high" src="../assets/blog/photos/bootleg-os-welcome.webp">
+      </a>
+      <figcaption>Bootleg OS. The desktop and phone versions share a site, but they don’t have to share a layout.</figcaption>
+     </figure>
+     <div class="panel-content content-article">
+      <h2>What “vibe coding” actually means</h2>
+      <p>Say you want a browser tool that takes a sketch and exports a transparent PNG. Instead of writing the first version line by line, you describe the job to an AI coding tool. It builds a page, you run it, and you give feedback on what you can see: “Put the canvas above the controls on a phone” or “Keep the original resolution on export.” Repeat until the thing behaves the way you want.</p>
+      <p>Andrej Karpathy’s <a href="https://x.com/karpathy/status/1886192184808149383">February 2025 post</a> used the name for a looser version of that loop: accepting changes without routinely reading the code and judging the result by running it. People now use the phrase for almost any project built with AI. The distinction matters. Having an assistant write a patch that you inspect and test is different from accepting whatever looks right in the preview.</p>
+
+      <h2>How people do it</h2>
+      <ol>
+       <li><strong>Describe one outcome.</strong> Start with “load one image and export one PNG”, not “build me Photoshop”. Give the tool a picture or example if the layout matters.</li>
+       <li><strong>Run the smallest version.</strong> Use sample data and a separate branch or folder. See whether the important interaction works before asking for decorations.</li>
+       <li><strong>Give it a reproducible problem.</strong> “On my iPhone, the page reloads right after I tap Auto Cutout” is more useful than “fix mobile”. Note the device, the action and what you expected.</li>
+       <li><strong>Review before you publish.</strong> Check which files changed, remove anything you don’t need and keep small commits you can roll back.</li>
+      </ol>
+      <aside class="post-note">
+       <strong>Try this prompt</strong>
+       <p>“On phones, put the drawing canvas above the brush settings. Leave desktop alone. Use the existing stylesheet. Tell me which rules changed and check that drawing and PNG export still work.”</p>
+      </aside>
+
+      <h2>Where it earns its keep</h2>
+      <p>It’s useful when you’re still deciding what to build. You can try two layouts, turn a sketch into a clickable mock-up, or make a little game mechanic playable without spending the evening setting up menus. For someone learning, a working example can make concepts like event handlers, drag-and-drop or local storage easier to explore. Ask why the example works, then try changing one piece yourself.</p>
+
+      <h2>Where it gets you into trouble</h2>
+      <p>The tool can fix what’s visible while breaking something you haven’t tried. One new CSS rule can accidentally restyle the desktop along with the phone. A page can render at phone width but still crash on an actual iPhone when it processes a large image. A polished checkout or login screen can look finished long before its data handling is ready. Never use real customer information or secrets to test an early build.</p>
+      <p>Review and rework also count as time. In <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">one early-2025 METR study</a>, 16 experienced developers working in familiar open-source projects took 19% longer on average when AI tools were allowed. That isn’t a universal speed verdict: the researchers <a href="https://metr.org/blog/2026-02-24-uplift-update/">later explained</a> why newer data didn’t give them a reliable estimate of the size of any speedup. Measure a complete task, including review and fixes, before deciding whether it saved you time.</p>
+
+      <h2>What this looks like on Bootleg OS</h2>
+      <p>On this site there are separate desktop and phone layout rules, a readable source tree and a changelog. The background remover is a useful reality check: the layout can look fine in a desktop browser set to phone width, but finding a subject also puts pressure on memory. The site now takes a lighter model path on iPhones and iPads and keeps full-size PNG export. That is a change you can point to in the code. Whether it fixes the specific photo that crashed still needs testing on the device.</p>
+      <p>Give yourself permission to make a throwaway prototype. If you decide to keep it, take a proper look before calling it finished: can you explain the changed files, repeat the test and undo the change? If not, stop adding features for a minute. That little bit of housekeeping makes it much easier to keep building next week.</p>
+
+      <aside class="useful-links">
+       <strong>Try it on a small project</strong>
+       <ul>
+        <li><a href="../utilities.html">Try the Bootleg OS Background Remover →</a></li>
+        <li><a href="https://github.com/BootlegProductions/Bootleg-OS/blob/main/CHANGELOG.md">Read the Bootleg OS changelog →</a></li>
+       </ul>
+      </aside>
+     </div>
+    </article>
+    <aside aria-label="Related reading" class="blog-related">
+     <div class="window-bar">
+      <span aria-hidden="true" class="lights">
+       <span>
+       </span>
+       <span>
+       </span>
+       <span>
+       </span>
+      </span>
+      read_next.exe
+     </div>
+     <span class="eyebrow">
+      Keep exploring
+     </span>
+     <h2>
+      More from Bootleg.log
+     </h2>
+     <a class="related-post" href="about-bootleg-os.html">
+      <img alt="" loading="lazy" src="../assets/gallery/Portfolio Websites Assets/Graphic Design Banner.webp">
+      <span>What is Bootleg OS? Building my creative corner of the web</span>
+     </a>
+     <a class="related-post" href="technology.html">
+      <img alt="" loading="lazy" src="../assets/gallery/Website Mock-ups/N-Crypt - Website.png">
+      <span>Why personal websites still matter</span>
+     </a>
+     <a class="related-post" href="top10.html">
+      <img alt="" loading="lazy" src="../assets/gallery/Website Mock-ups/N-Crypt - Website.png">
+      <span>10 useful web tools for making, researching and finding things</span>
+     </a>
+     <a class="btn" href="../blog.html">
+      All articles →
+     </a>
+    </aside>
+   </div>
+   <nav aria-label="Article navigation" class="post-navigation">
+    <a class="btn" href="../blog.html">
+     ← All articles
+    </a>
+    <a class="btn" href="../projects.html">
+     Explore the projects →
+    </a>
+   </nav>
+  </main>
+  <footer class="shell footer">
+   <div class="footer-left">
+    <a class="footer-support" href="https://buymeacoffee.com/supportweb" rel="noopener noreferrer" target="_blank">
+     <svg aria-hidden="true" class="footer-coffee-icon" focusable="false" viewbox="0 0 32 32">
+      <path d="M7 12h16v9a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6Z" fill="currentColor">
+      </path>
+      <path d="M23 14h2a4 4 0 0 1 0 8h-2M5 29h21M11 3v5M16 2v5M21 3v5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5">
+      </path>
+     </svg>
+     <span class="footer-support-copy">
+      <strong>
+       Buy me a coffee
+      </strong>
+      <small>
+       Thanks for supporting my work ♥
+      </small>
+     </span>
+    </a>
+    <span class="footer-time">
+     <span>
+      LOCAL TIME
+     </span>
+     <time id="local-clock">
+     </time>
+    </span>
+   </div>
+   <span class="footer-status">
+    <span aria-hidden="true" class="footer-online-dot">
+    </span>
+    SYSTEM ONLINE
+   </span>
+  </footer>
+  <script src="../js/gallery-data.js?v=boots-chat-3">
+  </script>
+  <script src="../js/image-viewer.js?v=2" defer></script>
+  <script src="../js/app.js?v=image-viewer-2"></script>
+  <script src="../js/radio-data.js">
+  </script>
+  <script src="../js/radio-player.js">
+  </script>
+  <script defer="" src="../js/blog-enhancements.js?v=editorial-7">
+  </script>
+ </body>
+</html>

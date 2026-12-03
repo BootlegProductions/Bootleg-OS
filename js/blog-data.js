@@ -1,5 +1,15 @@
 window.BOOTLEG_BLOG_POSTS = [
   {
+    "title": "What is vibe coding? From quick prototype to a site you can maintain",
+    "date": "2026-12-03",
+    "updated": "2026-12-03",
+    "category": "Technology",
+    "excerpt": "How people build with AI by describing what they want, where that helps, and what to check before the prototype becomes a real website.",
+    "href": "blog-pages/vibe-coding.html",
+    "image": "assets/blog/photos/bootleg-os-welcome.webp",
+    "icon": "LOG"
+  },
+  {
     "title": "Installing Linux Mint Cinnamon: giving my tower a second life",
     "date": "2026-10-20",
     "updated": "2026-10-20",
