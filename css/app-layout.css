@@ -25,6 +25,18 @@
     font-size: clamp(1.45rem, 3vw, 3rem);
 }
 
+/* Give the desktop icon its own space at the right of the title row. */
+@media (min-width: 701px) {
+    .app-title-panel .app-heading-icon {
+        margin-inline-start: auto;
+        margin-inline-end: clamp(1rem, 5vw, 5rem);
+    }
+
+    .wx-hero-grid .app-heading-icon {
+        margin-inline-end: 0;
+    }
+}
+
 .app-title-panel .wx-search-card {
     align-content: start;
 }

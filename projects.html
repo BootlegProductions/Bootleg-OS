@@ -17,7 +17,7 @@
 <meta content="Projects - Bootleg OS" name="twitter:title"/>
 <meta content="Projects — web builds, apps and design work from Bootleg Productions." name="twitter:description"/>
 <link href="css/style.css?v=css-clean-1" rel="stylesheet"/>
-  <link rel="stylesheet" href="css/portfolio-entry.css?v=1">
+  <link rel="stylesheet" href="css/portfolio-entry.css?v=desktop-restore-1">
 </head>
 <body>
 <header class="site-header">
@@ -73,46 +73,71 @@
 </div>
 </header>
 <main class="shell">
-<section class="panel projects-intro">
-<div class="panel-content">
-<span class="eyebrow">Featured Projects</span>
-<h1>Websites, active builds, and digital experiments.</h1>
-<p>Start with three featured builds, then browse experiments, coursework and recovered projects.</p>
-</div>
+<section class="boot-window projects-intro">
+  <div class="window-bar">
+    <div class="lights" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    projects.exe
+  </div>
+  <div class="panel-content">
+    <span class="eyebrow">Featured Projects</span>
+    <h1>Websites, active builds, and digital experiments.</h1>
+    <p>Start with three featured builds, then browse experiments, coursework and recovered projects.</p>
+  </div>
 </section>
-      <section class="project-grid project-grid-linked featured-builds" aria-label="Featured builds">
-          <a class="card project-link-card featured-build" href="project-pages/bootleg-broadcast.html">
-            <img src="assets/brand/broadcast-card.webp" alt="Bootleg Broadcast CRT television">
-            <div class="card-content">
-              <span class="tag">Live web project</span>
-              <h3>Bootleg Broadcast</h3>
-              <p>I built a CRT-style web TV with ten channels, scheduled shows and custom idents.</p>
-              <span class="project-open">Explore the broadcast →</span>
-            </div>
-          </a>
-          <a class="card project-link-card featured-build" href="project-pages/g4tch-arcade.html">
-            <img src="assets/project-media/g4tch-arcade/assembled-cabinet-front.webp" alt="Assembled arcade cabinet with RoboCop on screen">
-            <div class="card-content">
-              <span class="tag">Raspberry Pi arcade</span>
-              <h3>G4TCH’s ARCADE</h3>
-              <p>I built my dad a Mega Drive cabinet with a custom launcher, physical controls and a personal soundtrack.</p>
-              <span class="project-open">See the build and try the demo →</span>
-            </div>
-          </a>
-          <a class="card project-link-card featured-build" href="project-pages/sweet-stop.html">
-            <img src="assets/brand/sweet-stop-card.webp" alt="The Sweet Stop Honley Wix homepage">
-            <div class="card-content">
-              <span class="tag">Client website</span>
-              <h3>Sweet Stop Honley</h3>
-              <p>I built a Wix site for my aunt’s sweet shop to show what’s on offer and help customers plan a visit.</p>
-              <span class="project-open">Read the case study →</span>
-            </div>
-          </a>
-      </section>
-      <section class="section-title">
-        <h2>More web projects</h2>
-      </section>
-<section class="project-grid project-grid-linked">
+<header class="boot-window project-section-window">
+  <div class="window-bar">
+    <div class="lights" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <h2 id="featured-builds-title">Featured builds</h2>
+  </div>
+</header>
+<section class="project-grid project-grid-linked featured-builds" aria-labelledby="featured-builds-title">
+  <a class="card project-link-card featured-build" href="project-pages/bootleg-broadcast.html">
+    <img src="assets/brand/broadcast-card.webp" alt="Bootleg Broadcast CRT television">
+    <div class="card-content">
+      <span class="tag">Live web project</span>
+      <h3>Bootleg Broadcast</h3>
+      <p>I built a CRT-style web TV with ten channels, scheduled shows and custom idents.</p>
+      <span class="project-open">Explore the broadcast →</span>
+    </div>
+  </a>
+  <a class="card project-link-card featured-build" href="project-pages/g4tch-arcade.html">
+    <img src="assets/project-media/g4tch-arcade/assembled-cabinet-front.webp" alt="Assembled arcade cabinet with RoboCop on screen">
+    <div class="card-content">
+      <span class="tag">Raspberry Pi arcade</span>
+      <h3>G4TCH’s ARCADE</h3>
+      <p>I built my dad a Mega Drive cabinet with a custom launcher, physical controls and a personal soundtrack.</p>
+      <span class="project-open">See the build and try the demo →</span>
+    </div>
+  </a>
+  <a class="card project-link-card featured-build" href="project-pages/sweet-stop.html">
+    <img src="assets/brand/sweet-stop-card.webp" alt="The Sweet Stop Honley Wix homepage">
+    <div class="card-content">
+      <span class="tag">Client website</span>
+      <h3>Sweet Stop Honley</h3>
+      <p>I built a Wix site for my aunt’s sweet shop to show what’s on offer and help customers plan a visit.</p>
+      <span class="project-open">Read the case study →</span>
+    </div>
+  </a>
+</section>
+<header class="boot-window project-section-window">
+  <div class="window-bar">
+    <div class="lights" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <h2 id="more-web-projects-title">More web projects</h2>
+  </div>
+</header>
+<section class="project-grid project-grid-linked" aria-labelledby="more-web-projects-title">
 <a class="card project-link-card" href="project-pages/in-mind.html">
 <div class="card-content">
 <span class="tag">University / app concept</span>
@@ -163,14 +188,21 @@
 </div>
 </a>
 </section>
-<section class="section-title" id="pygame-applications">
-<div>
-<span class="eyebrow">Python on real hardware</span>
-<h2>Pygame Applications</h2>
-</div>
-<p>Interfaces built for Raspberry Pi screens and physical devices, with ideas for the next builds.</p>
-</section>
-<section class="project-grid project-grid-linked pygame-projects">
+<header class="boot-window project-section-window" id="pygame-applications">
+  <div class="window-bar">
+    <div class="lights" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <h2 id="pygame-applications-title">Pygame Applications</h2>
+  </div>
+  <div class="panel-content">
+    <span class="eyebrow">Python on real hardware</span>
+    <p>Interfaces built for Raspberry Pi screens and physical devices, with ideas for the next builds.</p>
+  </div>
+</header>
+<section class="project-grid project-grid-linked pygame-projects" aria-labelledby="pygame-applications-title">
 <a class="card project-link-card" href="project-pages/raspberry-pi.html">
 <div class="card-content">
 <span class="tag">Working prototype</span>
@@ -195,14 +227,21 @@
 </div>
 </article>
 </section>
-<section class="section-title">
-<div>
-<span class="eyebrow">University archive</span>
-<h2>Selected coursework</h2>
-</div>
-<p>University projects, from early concepts and research to developed interfaces and prototypes.</p>
-</section>
-<section class="project-grid project-grid-linked">
+<header class="boot-window project-section-window">
+  <div class="window-bar">
+    <div class="lights" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <h2 id="coursework-title">Selected coursework</h2>
+  </div>
+  <div class="panel-content">
+    <span class="eyebrow">University archive</span>
+    <p>University projects, from early concepts and research to developed interfaces and prototypes.</p>
+  </div>
+</header>
+<section class="project-grid project-grid-linked" aria-labelledby="coursework-title">
 <a class="card project-link-card" href="project-pages/university-weather.html">
 <div class="card-content">
 <span class="tag">Advanced front-end</span>
@@ -231,14 +270,21 @@
 <a class="card project-link-card" href="project-pages/concept-studies.html"><div class="card-content"><span class="tag">Design studies</span><h3>Digital Concept Studies</h3><p>Original mock-ups for clothing, music, trading cards, travel, crochet and file-sharing ideas.</p><span class="project-open">Open project →</span></div></a>
 <a class="card project-link-card" href="project-pages/applied-data-science.html"><div class="card-content"><span class="tag">Data analysis</span><h3>Applied Data Science</h3><p>Early RStudio visualisations using long-run data for Spain and South Africa.</p><span class="project-open">Open project →</span></div></a>
 </section>
-<section class="section-title">
-<div>
-<span class="eyebrow">Recovered project media</span>
-<h2>More work from the archive</h2>
-</div>
-<p>More creative work, including screen concepts, video and physical computing.</p>
-</section>
-<section class="project-grid project-grid-linked">
+<header class="boot-window project-section-window">
+  <div class="window-bar">
+    <div class="lights" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <h2 id="project-archive-title">More work from the archive</h2>
+  </div>
+  <div class="panel-content">
+    <span class="eyebrow">Recovered project media</span>
+    <p>More creative work, including screen concepts, video and physical computing.</p>
+  </div>
+</header>
+<section class="project-grid project-grid-linked" aria-labelledby="project-archive-title">
 <a class="card project-link-card" href="project-pages/toons-app.html">
 <div class="card-content">
 <span class="tag">App concept</span>

@@ -9,7 +9,7 @@
 .home-intro .home-intro-layout {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, .48fr);
+    grid-template-columns: minmax(0, 1fr);
     align-items: end;
     gap: clamp(1rem, 2vw, 2rem);
     padding: clamp(1rem, 3vw, 2.25rem) clamp(1rem, 4vw, 3.5rem) 0;
@@ -43,6 +43,10 @@
     max-height: 330px;
     object-fit: contain;
     object-position: center bottom;
+}
+
+.home-intro-desktop-copy {
+    display: none;
 }
 
 .welcome-actions {
@@ -81,11 +85,51 @@
     background: #090d25;
 }
 
-@media (max-width: 700px) {
+/* Desktop keeps the original two-column welcome and full-width reel. */
+@media (min-width: 701px) {
     .home-intro .home-intro-layout {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) minmax(230px, .55fr);
+        min-height: 340px;
+        padding: clamp(1.4rem, 3vw, 3rem) clamp(1.4rem, 4vw, 4rem) 0;
     }
 
+    .home-intro-copy {
+        padding-bottom: clamp(2rem, 4vw, 4rem);
+    }
+
+    .home-intro h1 {
+        margin-block: .2rem .9rem;
+        font-size: clamp(2.8rem, 6vw, 6.4rem);
+    }
+
+    .home-intro .home-intro-desktop-copy {
+        display: block;
+        max-width: 72ch;
+        margin: 1em 0;
+        line-height: normal;
+    }
+
+    .home-intro-mobile-copy,
+    .welcome-actions {
+        display: none;
+    }
+
+    .home-banner-character {
+        transform: translateY(16px);
+    }
+
+    .home-banner-character img {
+        max-height: 450px;
+    }
+
+    .home-showreel video {
+        max-height: none;
+        object-fit: cover;
+    }
+}
+
+/* The narrow layout stays compact without shrinking the desktop composition. */
+@media (max-width: 700px) {
     .home-intro p {
         font-size: .9rem;
     }
@@ -112,9 +156,38 @@
     }
 }
 
-/* Homepage shortcuts, featured projects and app requirements. */
+/* Homepage shortcuts, project windows and app requirements. */
 .home-shortcuts {
     margin-block: 1.5rem;
+}
+
+.project-section-window {
+    margin-block: 1.6rem .75rem;
+    background: #231a39;
+    color: #fff4e9;
+}
+
+.project-section-window[id] {
+    scroll-margin-top: 11rem;
+}
+
+.project-section-window .window-bar h2 {
+    margin: 0;
+    color: inherit;
+    font: 900 clamp(.85rem, 1.65vw, 1.2rem) / 1.25 var(--font-mono);
+    letter-spacing: .04em;
+}
+
+.project-section-window .window-bar .lights {
+    flex: none;
+}
+
+.project-section-window .panel-content {
+    padding: .75rem .9rem;
+}
+
+.project-section-window p {
+    margin: .25rem 0 0;
 }
 
 .featured-builds {

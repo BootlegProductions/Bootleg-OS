@@ -13,3 +13,5 @@ A quick, newest-first record of site updates. The [README](README.md) explains w
 - **Apps:** Labelled browser, Windows helper and desktop extension requirements. Added a connection check for the YouTube helper and troubleshooting steps for Yarn.
 - **Homepage:** Moved the animated showcase up under a shorter welcome window. Removed the category badges and kept the trailer small, muted and playable inline on phones.
 - **Apps:** Made each app card a full-card link and lined up all nine app icons with their page titles.
+- **Desktop:** Restored the original wide homepage welcome and reel without bringing back the badges. Kept the compact mobile homepage and clickable shortcuts, and spaced app header icons farther right on desktop.
+- **Projects:** Gave the intro and category headings retro window title bars without changing the project cards or their order.
