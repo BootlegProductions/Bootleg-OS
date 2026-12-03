@@ -15,7 +15,7 @@ import {eraseSelected} from './line-erase.mjs?v=1';
   }
   sizeWorkspace();
   if (header && typeof ResizeObserver !== 'undefined') new ResizeObserver(sizeWorkspace).observe(header);
-  let original = null, fileName = 'cutout', working = null, brush = 'erase';
+  let original = null, originalFile = null, fileName = 'cutout', working = null, brush = 'erase';
   let picking = false, drawing = false, lastPoint = null, busy = false, generation = 0;
   const history = [], future = [];
   let lineMode = false, selection = null, lineSeed = null, selectionWorker = null, selectionRequest = 0;
@@ -69,6 +69,7 @@ import {eraseSelected} from './line-erase.mjs?v=1';
       ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(image,0,0); image.close();
       original = ctx.getImageData(0,0,canvas.width,canvas.height);
       working = ctx.getImageData(0,0,canvas.width,canvas.height);
+      originalFile = file;
       clearSelection(false); history.length = 0; future.length = 0; fileName = file.name.replace(/\.[^.]+$/,'');
       $('image-dimensions').textContent = `${canvas.width} × ${canvas.height} px`;
       $('empty-stage').hidden = true; enable(true); requestAnimationFrame(fitCanvas);
@@ -210,20 +211,88 @@ import {eraseSelected} from './line-erase.mjs?v=1';
     } catch (error) { setStatus(`Edge cleanup failed: ${error.message}`); }
     finally { setBusy(false); }
   });
+  // On iOS, start with the compact model: the detailed engine can exhaust tab memory
+  // before it has a chance to fall back.
+  const preferCompactCutout = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  async function makeCompactInput(file, width, height) {
+    const scale = Math.min(1, 512 / Math.max(width, height));
+    const w = Math.max(1, Math.round(width * scale));
+    const h = Math.max(1, Math.round(height * scale));
+    const bitmap = await createImageBitmap(file, {
+      resizeWidth: w,
+      resizeHeight: h,
+      resizeQuality: 'high'
+    });
+    const small = document.createElement('canvas');
+    try {
+      small.width = w; small.height = h;
+      small.getContext('2d').drawImage(bitmap, 0, 0, w, h);
+      const blob = await new Promise(resolve => small.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('Could not prepare the image for cutout');
+      return {blob, w, h};
+    } finally {
+      bitmap.close();
+      small.width = small.height = 0;
+    }
+  }
+  // Expand only the one-channel mask; keep the editable photo and PNG at full resolution.
+  function resizeMask(mask, sw, sh, dw, dh) {
+    if (mask.length !== sw * sh) throw new Error('Unexpected cutout mask dimensions');
+    if (sw === dw && sh === dh) return mask;
+    const result = new Uint8Array(dw * dh);
+    const left = new Uint16Array(dw);
+    const fractions = new Float32Array(dw);
+    for (let x = 0; x < dw; x++) {
+      const sx = Math.max(0, Math.min(sw - 1, (x + .5) * sw / dw - .5));
+      left[x] = Math.floor(sx);
+      fractions[x] = sx - left[x];
+    }
+    for (let y = 0; y < dh; y++) {
+      const sy = Math.max(0, Math.min(sh - 1, (y + .5) * sh / dh - .5));
+      const iy = Math.floor(sy);
+      const t = sy - iy;
+      const a = iy * sw;
+      const b = Math.min(iy + 1, sh - 1) * sw;
+      for (let x = 0; x < dw; x++) {
+        const l = left[x];
+        const r = Math.min(l + 1, sw - 1);
+        const f = fractions[x];
+        const top = mask[a + l] * (1 - f) + mask[a + r] * f;
+        const bottom = mask[b + l] * (1 - f) + mask[b + r] * f;
+        result[y * dw + x] = Math.round(top * (1 - t) + bottom * t);
+      }
+    }
+    return result;
+  }
   $('auto-remove').addEventListener('click', async () => {
     if (!working || busy) return;
     clearSelection(); setBusy(true);
     const id = generation, sourceOriginal = original;
     setStatus('Loading the cutout model. The first download may take several minutes...');
     try {
-      const [{ cutoutMask }, { checkRetainedSubject }] = await Promise.all([
-        import('./auto-matte.bundle.js?v=6'), import('./matte-utils.js?v=2')
-      ]);
-      // Always segment the original, even if the current preview has been edited.
-      const sourceCanvas = document.createElement('canvas'); sourceCanvas.width=canvas.width;sourceCanvas.height=canvas.height;
-      sourceCanvas.getContext('2d').putImageData(sourceOriginal,0,0);
-      const sourceBlob = await new Promise(resolve=>sourceCanvas.toBlob(resolve,'image/png'));
-      const mask = await cutoutMask(sourceBlob, message => { if (id === generation) setStatus(message); }, mask => checkRetainedSubject(mask, sourceOriginal.data));
+      const { checkRetainedSubject } = await import('./matte-utils.js?v=2');
+      const report = message => { if (id === generation) setStatus(message); };
+      let mask;
+      if (preferCompactCutout) {
+        const { blob, w, h } = await makeCompactInput(originalFile, canvas.width, canvas.height);
+        const { compactMask } = await import('./compact-matte.bundle.js?v=1');
+        mask = resizeMask(await compactMask(blob, report), w, h, canvas.width, canvas.height);
+      } else {
+        const { cutoutMask } = await import('./auto-matte.bundle.js?v=6');
+        // Always segment the original, even if the current preview has been edited.
+        const sourceCanvas = document.createElement('canvas');
+        sourceCanvas.width = canvas.width; sourceCanvas.height = canvas.height;
+        let sourceBlob;
+        try {
+          sourceCanvas.getContext('2d').putImageData(sourceOriginal, 0, 0);
+          sourceBlob = await new Promise(resolve => sourceCanvas.toBlob(resolve, 'image/png'));
+          if (!sourceBlob) throw new Error('Could not prepare the image for cutout');
+        } finally {
+          sourceCanvas.width = sourceCanvas.height = 0;
+        }
+        mask = await cutoutMask(sourceBlob, report, candidate => checkRetainedSubject(candidate, sourceOriginal.data));
+      }
       if (id !== generation) return;
       checkRetainedSubject(mask, sourceOriginal.data); // Validate before taking a snapshot or changing a pixel.
       snapshot(); const pixels = working.data;

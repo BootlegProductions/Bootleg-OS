@@ -7,3 +7,9 @@ Use a figure with an image, descriptive alt text and a figcaption. For a separat
 Keep navigation cards linking to their destination pages. The Gallery retains its existing artwork viewer.
 
 Keep CSS human-readable, with one declaration per line and related rules grouped together. Inspect existing shared and page styles before adding rules. Amend existing rules when appropriate and remove superseded overrides. Include the versioned image-viewer.js script explicitly on content pages so the image popup does not depend on a cached app.js loader.
+
+## Code formatting and maintenance
+
+- Keep HTML, CSS, and JavaScript readable, with consistent indentation and sensible line breaks. Do not cram new markup, rules, or logic into a single line.
+- Place changes alongside the related code in the existing structure. Prefer updating the appropriate component or stylesheet over adding an override at the top of a file.
+- Keep diffs focused. Explain non-obvious behavior where it lives so the site owner can trace and maintain it.
