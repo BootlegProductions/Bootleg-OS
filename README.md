@@ -1,39 +1,35 @@
-# Bootleg OS — GitHub Pages release
+# Bootleg OS
 
-## Publish using GitHub Desktop
+[Bootleg OS](https://bootlegproductions.github.io/Bootleg-OS/) is the Bootleg Productions portfolio, blog and browser app collection. The public site is served from the root of the `main` branch by GitHub Pages.
 
-1. On GitHub, create a PUBLIC repository named **Bootleg-OS** in the **BootlegProductions** account. Add a README so the main branch exists.
-2. Clone that repository with GitHub Desktop, then choose **Repository → Show in Explorer**.
-3. Extract this ZIP. Copy EVERYTHING INSIDE the extracted `Bootleg-OS` folder into the cloned repository. `index.html`, `assets`, `css` and `js` must be at the repository root. Copy `.nojekyll` too. Replace the initial README with this one. Do not upload the ZIP as a single file.
-4. In GitHub Desktop, commit with a message such as "Publish Bootleg OS", then click **Push origin**.
-5. In the GitHub repository, choose **Settings → Pages → Deploy from a branch**, select **main** and **/(root)**, then save.
-6. Once Pages finishes, visit https://bootlegproductions.github.io/Bootleg-OS/ . GitHub displays the actual live URL in Pages settings. Publishing can take a few minutes.
+## Work on the site
 
-GitHub Desktop is recommended: browser uploads are limited to 100 files at once. This release contains the full media folder and has no individual file over 25 MiB.
+Run a local web server from the repository root. For example, if Python is installed:
 
-## Editable code
+```sh
+python -m http.server 8000
+```
 
-The site is static HTML, CSS and JavaScript. No build is needed to publish it.
-- `index.html` is the homepage; `project-pages/` and `blog-pages/` contain articles.
-- `css/style.css` contains the main styling.
-- `js/boots.js` contains the helper's answers and chat behaviour.
-- `js/boots-state.js` and `js/boots-frames.js` control the fixed-canvas character animation.
-- `assets/brand/boots/` contains the original supplied animations, poses and extracted playback frames.
-- `js/gallery-data.js` and `js/project-media-data.js` index the portfolio media.
+Open `http://localhost:8000/`. Keep `.nojekyll` at the root. The HTML, CSS, JavaScript and checked-in bundles can be published as-is; no site-wide build step is needed.
 
-## Included / pending features
+- `index.html` is the homepage; `applications.html` lists the apps.
+- `project-pages/` contains case studies. For new blog posts, use the [article template and publishing guide](blog-pages/README.md).
+- `css/style.css` holds shared styles. App and article styles live in their own stylesheets under `css/`.
+- `js/boots.js`, `js/boots-state.js` and `js/boots-frames.js` handle the site helper.
+- `js/gallery-data.js` and `js/project-media-data.js` index portfolio media. See [AGENTS.md](AGENTS.md) for formatting and image-popup conventions.
 
-The archive includes all current site media, the new logo, support link, Boots' idle/jump/talk/point/sleep states and the ten-channel logo slideshow.
+## Add portfolio media
 
-YouTube downloads remain awaiting backend hosting. The prepared backend ZIP is in `downloads/Bootleg-YouTube-Service.zip`; it is NOT required to publish the portfolio. No paid service is enabled by this release. The Archive Scraper uses Internet Archive directly. Weather and broadcast playback require their existing external data providers.
+Put new files in the appropriate folder under `assets/gallery/` or `assets/project-media/`. On Windows, run [tools/refresh-content.bat](tools/refresh-content.bat) from your checkout to regenerate the two media indexes. Review the generated changes before committing; if you are editing an index by hand, keep the file paths relative and check the Gallery and relevant project page.
 
-## Using a different repo or domain
+## Maintain the apps
 
-Navigation and assets use relative paths and work beneath a project URL. Share-image metadata that used placeholder domains has been set to the URL above. If you use a different repository name or custom domain, update those absolute metadata URLs in the HTML files.
+- The [Archive Link Scraper](archive-scraper.html) uses Internet Archive directly in the browser. The [standalone Python version](tools/archive-link-scraper/README.md) is separate.
+- [Image Tools](utilities.html) runs locally in the browser. The [model notes](assets/models/README.txt) record the cutout model sources and licensing.
+- [Pixel Studio](tools/pixel-studio/README.md) has its own build instructions for updating the checked-in browser bundle.
+- The [YouTube Downloader](youtube-downloader.html) uses the Windows Bootleg Helper by default; the [service notes](services/youtube-downloader/README.md) cover setup. The [Yarn Downloader](yarn-downloader.html) uses the browser companion offered on its page. The old [YouTube Render setup archive](downloads/Bootleg-YouTube-Service.zip) is retained for reference, not required for the live site.
+- The [large-video Windows helper](tools/video-compressor/README.md) and [G4TCH arcade preview](demos/g4tch-arcade/README.md) have their own documentation.
 
-## Quick check after publishing
+## Publish and verify
 
-Open Home, Projects, Gallery and an article; test Image Tools, Pixel Studio, the clock/map and radio; click Boots from idle and after five minutes, ask her for weather in a named city, and check mobile navigation. Browser autoplay rules may require you to press Play on media.
-
-GitHub Pages documentation: https://docs.github.com/en/pages/quickstart
-GitHub upload limits: https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository
+Commit only the intended changes and push to `main` when ready to publish. After GitHub Pages finishes, open the affected live page and test the actual change. For shared styles or scripts, spot-check Home, Gallery, an article and mobile navigation. For an app change, try its key action and check its output. If you move the site to another domain, update absolute canonical and social URLs, including the sitemap.

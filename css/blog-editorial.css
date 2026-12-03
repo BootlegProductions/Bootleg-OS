@@ -791,19 +791,6 @@ body.blog-feature-case .editorial-image-grid {
     border-radius: 12px
 }
 
-.blog-editorial .comments-section {
-    margin: 24px 0;
-    padding: 24px;
-    background: #222b40;
-    color: #e5dce8;
-    border: 1px solid #9283a46b
-}
-
-.blog-editorial .comments-section .editorial-small {
-    font-size: .78rem;
-    color: #bbc8d7
-}
-
 /* Article layout: the heading, contents and photo follow one reading column. */
 .blog-editorial .post-toc summary::-webkit-details-marker {
     display: none
