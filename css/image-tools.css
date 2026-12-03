@@ -190,10 +190,14 @@
 }
 
 .image-controls {
+    grid-column: 1;
+    grid-row: 2;
     overflow: visible
 }
 
 .image-stage {
+    grid-column: 2;
+    grid-row: 2;
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -215,6 +219,8 @@
 }
 
 .image-inspector {
+    grid-column: 3;
+    grid-row: 2;
     background: linear-gradient(155deg, #25264c, #1b2441);
     border: 1px solid #91c1da66;
     overflow: auto
@@ -407,7 +413,8 @@
     }
 
     .image-inspector {
-        grid-column: 1/-1
+        grid-column: 1/-1;
+        grid-row: 3;
     }
 
     .inspector-panel {
@@ -435,75 +442,106 @@
     }
 }
 
-@media(max-width:650px) {
+@media (max-width: 650px) {
     .image-editor {
-        grid-template-columns: minmax(0, 1fr)
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+        gap: .6rem;
     }
 
-    .image-filebar,
-    .image-inspector {
-        grid-column: 1
-    }
-
-    .image-stage {
-        grid-row: 3
-    }
-
-    .image-controls .card-content {
-        flex-direction: row;
-        flex-wrap: wrap;
-        align-items: center
-    }
-
-    .image-controls .card-content h2,
-    .image-controls .tool-hint {
-        display: none
-    }
-
-    .image-controls .card-content>.btn,
-    .image-controls .tool-actions {
-        width: auto
-    }
-
-    .image-controls .tool-field {
-        flex: 1;
-        min-width: 130px
-    }
-
-    .image-controls .btn {
-        width: auto
+    .image-filebar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .5rem;
+        padding: .6rem;
     }
 
     .image-filebar .file-drop {
-        max-width: none
+        grid-column: 1 / -1;
+        max-width: none;
+        min-width: 0;
     }
 
-    .image-filebar .btn {
-        font-size: .7rem;
-        padding: 9px
+    .image-filebar .file-drop input {
+        max-width: 100%;
+    }
+
+    .image-filebar .btn,
+    .image-filebar #download-png {
+        width: 100%;
+        min-height: 44px;
+        margin: 0;
+        padding: .45rem;
+    }
+
+    .image-stage,
+    .image-controls,
+    .image-inspector {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .image-stage-bar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: .4rem;
+    }
+
+    .image-stage-bar > .segmented {
+        grid-column: 1 / -1;
+    }
+
+    .image-stage-bar button,
+    .canvas-navigation button,
+    .image-controls button,
+    .inspector-tabs button {
+        min-height: 44px;
     }
 
     .image-canvas-wrap {
-        height: 52vh;
-        min-height: 260px
+        height: clamp(210px, 42svh, 430px);
+        min-height: 210px;
+        touch-action: pan-y;
+    }
+
+    .image-canvas-wrap canvas,
+    .image-canvas-wrap[data-pan=true] {
+        touch-action: none;
     }
 
     .canvas-navigation {
-        gap: 5px;
-        padding: 6px
+        gap: .25rem;
+        padding: .35rem;
     }
 
     .canvas-navigation button {
-        padding: 4px 8px
+        padding-inline: .45rem;
+    }
+
+    .canvas-navigation output {
+        min-width: 36px;
+    }
+
+    .image-controls .card-content {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .45rem;
+        padding: .65rem;
+    }
+
+    .image-controls .segmented,
+    .image-controls h2,
+    .image-controls .tool-field {
+        grid-column: 1 / -1;
+    }
+
+    .image-controls .tool-hint {
+        display: none;
     }
 
     .image-inspector .tool-field {
         width: 100%;
-        margin-right: 0
-    }
-
-    .image-stage-bar>span {
-        flex-basis: auto
+        margin-inline-end: 0;
     }
 }
 

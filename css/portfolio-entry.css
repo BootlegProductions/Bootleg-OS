@@ -1,0 +1,48 @@
+/* Homepage shortcuts, featured projects and app requirements. */
+.welcome-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem;
+    margin-top: 1rem;
+}
+
+.welcome-actions .btn {
+    min-height: 44px;
+}
+
+.home-shortcuts {
+    margin-block: 1.5rem;
+}
+
+.featured-builds {
+    margin-bottom: 1.5rem;
+}
+
+.featured-build {
+    overflow: hidden;
+}
+
+.featured-build > img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: center;
+}
+
+.app-grid-enhanced .app-availability {
+    align-self: flex-start;
+    margin: 0;
+    color: #aeeaf0;
+    font: 700 .72rem / 1.5 var(--font-mono);
+}
+
+@media (max-width: 540px) {
+    .welcome-actions {
+        gap: .5rem;
+    }
+
+    .welcome-actions .btn {
+        padding-inline: .75rem;
+    }
+}

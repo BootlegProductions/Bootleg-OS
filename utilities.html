@@ -16,7 +16,7 @@
     <meta name="twitter:title" content="Utilities - Bootleg OS">
     <meta name="twitter:description" content="Image Tools — browser-based image utilities from the Bootleg OS app drawer.">
     <link rel="stylesheet" href="css/style.css?v=css-clean-1">
-    <link rel="stylesheet" href="css/image-tools.css?v=css-clean-1">
+    <link rel="stylesheet" href="css/image-tools.css?v=mobile-workspace-1">
   <link rel="stylesheet" href="css/app-layout.css?v=css-clean-1">
   </head>
   <body class="image-tools-page">
@@ -84,18 +84,67 @@
           <span class="app-icon app-heading-icon" aria-hidden="true">✦</span>
         </div>
       </section>
-      <section class="image-editor" aria-label="Background removal editor"><div class="image-filebar">          <label class="file-drop" for="bg-input"><strong>Choose an image</strong><span>PNG, JPG or WebP · stays in your browser</span><input id="bg-input" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      <section class="image-editor" aria-label="Background removal editor">
+        <div class="image-filebar">
+          <label class="file-drop" for="bg-input">
+            <strong>Choose an image</strong>
+            <span>PNG, JPG or WebP · stays in your browser</span>
+            <input id="bg-input" type="file" accept="image/png,image/jpeg,image/webp">
+          </label>
           <button class="btn" type="button" id="auto-remove" disabled>Auto cutout</button>
           <p class="tool-hint auto-hint">The first automatic cutout downloads a model to your browser. It can take a little while; later uses are cached. Nothing is uploaded.</p>
-<button class="btn" type="button" id="download-png" disabled>Download PNG</button></div>
-<aside class="image-controls card"><div class="card-content">
-          <h2>Touch up</h2>
-          <div class="segmented" role="group" aria-label="Brush mode"><button type="button" class="is-active" data-brush="erase">Erase</button><button type="button" data-brush="restore">Restore</button></div>
-          <div class="tool-field"><label for="brush-size">Brush size <output id="brush-size-value">32</output> px</label><input id="brush-size" type="range" min="2" max="160" value="32"></div>
-          
-<button class="btn btn-small" type="button" id="line-select" aria-pressed="false" disabled>Select excess colour</button><button class="btn btn-small" id="pan-tool" type="button" aria-pressed="false">✥ Move canvas</button><div class="tool-actions"><button class="btn btn-small" type="button" id="reset-edit" disabled>Reset image</button></div><p class="tool-hint">Wheel: zoom<br>Space + drag: move<br>Middle-button drag: move<br>Ctrl+Z / Ctrl+Y: undo / redo</p></div></aside>
-        <div class="image-stage card"><div class="image-stage-bar"><span id="image-dimensions">No image loaded</span><div class="image-history" role="group" aria-label="Edit history"><button type="button" id="undo-edit" class="btn btn-small" title="Undo (Ctrl+Z / ⌘Z)" disabled>↶ Undo</button><button type="button" id="redo-edit" class="btn btn-small" title="Redo (Ctrl+Y / ⌘⇧Z)" disabled>↷ Redo</button></div><div class="segmented" role="group" aria-label="Preview background"><button type="button" class="is-active" data-preview="checker">Checkerboard</button><button type="button" data-preview="dark">Dark</button><button type="button" data-preview="light">Light</button></div></div><div class="image-canvas-wrap" id="image-canvas-wrap"><div class="image-viewport-content" id="image-viewport-content"><canvas id="bg-canvas" aria-label="Editable image preview"></canvas><div class="empty-stage" id="empty-stage">Your image appears here</div></div></div><div class="canvas-navigation" aria-label="Canvas navigation"><button id="zoom-out" type="button" title="Zoom out">−</button><label class="sr-only" for="canvas-zoom">Canvas zoom</label><input id="canvas-zoom" type="range" min="5" max="800" value="100" aria-label="Canvas zoom"><output id="canvas-zoom-value">100%</output><button id="zoom-in" type="button" title="Zoom in">+</button><button id="zoom-fit" type="button">Fit</button><button id="zoom-actual" type="button">100%</button></div><p class="image-status" id="image-status" role="status" aria-live="polite">Choose a file to begin.</p></div>
-<aside class="image-inspector card"><div class="inspector-tabs" role="group" aria-label="Cleanup settings"><button type="button" data-inspector="line" aria-pressed="true" aria-controls="settings-line">Outline</button><button type="button" data-inspector="key" aria-pressed="false" aria-controls="settings-key">Colour</button><button type="button" data-inspector="fringe" aria-pressed="false" aria-controls="settings-fringe">Fringe</button></div><section class="card-content inspector-panel" id="settings-line">
+          <button class="btn" type="button" id="download-png" disabled>Download PNG</button>
+        </div>
+        <div class="image-stage card">
+          <div class="image-stage-bar">
+            <span id="image-dimensions">No image loaded</span>
+            <div class="image-history" role="group" aria-label="Edit history">
+              <button type="button" id="undo-edit" class="btn btn-small" title="Undo (Ctrl+Z / ⌘Z)" disabled>↶ Undo</button>
+              <button type="button" id="redo-edit" class="btn btn-small" title="Redo (Ctrl+Y / ⌘⇧Z)" disabled>↷ Redo</button>
+            </div>
+            <div class="segmented" role="group" aria-label="Preview background">
+              <button type="button" class="is-active" data-preview="checker">Checkerboard</button>
+              <button type="button" data-preview="dark">Dark</button>
+              <button type="button" data-preview="light">Light</button>
+            </div>
+          </div>
+          <div class="image-canvas-wrap" id="image-canvas-wrap">
+            <div class="image-viewport-content" id="image-viewport-content">
+              <canvas id="bg-canvas" aria-label="Editable image preview"></canvas>
+              <div class="empty-stage" id="empty-stage">Your image appears here</div>
+            </div>
+          </div>
+          <div class="canvas-navigation" aria-label="Canvas navigation">
+            <button id="zoom-out" type="button" title="Zoom out">−</button>
+            <label class="sr-only" for="canvas-zoom">Canvas zoom</label>
+            <input id="canvas-zoom" type="range" min="5" max="800" value="100" aria-label="Canvas zoom">
+            <output id="canvas-zoom-value">100%</output>
+            <button id="zoom-in" type="button" title="Zoom in">+</button>
+            <button id="zoom-fit" type="button">Fit</button>
+            <button id="zoom-actual" type="button">100%</button>
+          </div>
+          <p class="image-status" id="image-status" role="status" aria-live="polite">Choose a file to begin.</p>
+        </div>
+        <aside class="image-controls card">
+          <div class="card-content">
+            <h2>Touch up</h2>
+            <div class="segmented" role="group" aria-label="Brush mode">
+              <button type="button" class="is-active" data-brush="erase">Erase</button>
+              <button type="button" data-brush="restore">Restore</button>
+            </div>
+            <div class="tool-field">
+              <label for="brush-size">Brush size <output id="brush-size-value">32</output> px</label>
+              <input id="brush-size" type="range" min="2" max="160" value="32">
+            </div>
+            <button class="btn btn-small" type="button" id="line-select" aria-pressed="false" disabled>Select excess colour</button>
+            <button class="btn btn-small" id="pan-tool" type="button" aria-pressed="false">✥ Move canvas</button>
+            <div class="tool-actions">
+              <button class="btn btn-small" type="button" id="reset-edit" disabled>Reset image</button>
+            </div>
+            <p class="tool-hint">Wheel: zoom<br>Space + drag: move<br>Middle-button drag: move<br>Ctrl+Z / Ctrl+Y: undo / redo</p>
+          </div>
+        </aside>
+        <aside class="image-inspector card"><div class="inspector-tabs" role="group" aria-label="Cleanup settings"><button type="button" data-inspector="line" aria-pressed="true" aria-controls="settings-line">Outline</button><button type="button" data-inspector="key" aria-pressed="false" aria-controls="settings-key">Colour</button><button type="button" data-inspector="fringe" aria-pressed="false" aria-controls="settings-fringe">Fringe</button></div><section class="card-content inspector-panel" id="settings-line">
           <h2>Line-aware erase</h2>
           <p class="tool-hint">Click a colour spill outside your drawing. The selection stops at dark outlines and different colours. Check the pink preview, then erase it.</p>
           
@@ -118,7 +167,7 @@
           <button class="btn btn-small" type="button" id="clean-white-fringe" disabled>Clean white fringe</button>
 </section></aside>
       </section>
-      <p class="model-credit">Automatic cutouts use <a href="https://huggingface.co/studioludens/birefnet-lite-512" target="_blank" rel="noopener noreferrer">BiRefNet lite 512</a> with <a href="https://huggingface.co/docs/transformers.js" target="_blank" rel="noopener noreferrer">Transformers.js</a>. A compact U²-Net model is used if the detailed model cannot run on your device. Fine details may need a brush touch-up.</p>
+      <p class="model-credit">Automatic cutouts use <a href="https://huggingface.co/studioludens/birefnet-lite-512" target="_blank" rel="noopener noreferrer">BiRefNet lite 512</a> with <a href="https://huggingface.co/docs/transformers.js" target="_blank" rel="noopener noreferrer">Transformers.js</a>. iPhone and iPad use a compact U²-Net model. It is also the fallback on other devices. Fine details may need a brush touch-up.</p>
     <aside class="tool-support-notice" aria-label="Support development"><div><strong>Useful? Help build what comes next.</strong><p>These tools are free to use. If one saves you time, an optional coffee helps fund upgrades, new features and ongoing development. Thanks for the support.</p></div><a class="btn" href="https://buymeacoffee.com/supportweb" target="_blank" rel="noopener noreferrer">Support development ↗</a></aside>
       <p class="app-return"><a class="btn" href="pixel-studio.html">Open Pixel Studio</a></p>
     </main>

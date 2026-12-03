@@ -17,7 +17,8 @@
     <meta name="twitter:title" content="Bootleg OS | Oliver Lewis — Creative Portfolio">
     <meta name="twitter:description" content="Web design, interactive tools, graphics, motion work and projects from Bootleg Productions.">
     <link rel="stylesheet" href="css/style.css?v=css-clean-1">
-  </head>
+    <link rel="stylesheet" href="css/portfolio-entry.css?v=1">
+</head>
   <body>
     <header class="site-header">
       <div class="shell topbar">
@@ -91,21 +92,15 @@
               <span class="badge">Brand graphics</span>
               <span class="badge">Interactive tools</span>
             </div>
+            <div class="welcome-actions">
+              <a class="btn" href="projects.html">See what I’ve built</a>
+              <a class="btn" href="applications.html">Open the tools</a>
+            </div>
           </div>
           <div class="home-banner-character">
             <img src="assets/brand/Bootleg%20Girl.webp" alt="Bootleg Girl" loading="eager">
           </div>
         </div>
-      </section>
-      <section class="boot-window home-showreel">
-        <div class="window-bar">
-          <div class="lights">
-            <span></span>
-            <span></span>
-            <span></span>
-          </div> showcase.reel
-            </div>
-        <video preload="metadata" poster="assets/gallery/Portfolio Websites Assets/Graphic Design Banner.webp" src="assets/gallery/Portfolio%20Websites%20Assets/Bootleg%20Production%20Showcase%20Reel.mp4" autoplay muted loop playsinline controls></video>
       </section>
       <section class="section-title">
         <div>
@@ -146,37 +141,56 @@
                     Contact</span>
         </a>
       </section>
-      <section class="cards">
-        <article class="card">
-          <div class="card-content">
-            <span class="tag">Main project</span>
-            <h3>Bootleg Broadcast</h3>
-            <p>CRT-style TV/movie broadcast site built around Internet Archive links, channels, schedules and
-                        retro media presentation.</p>
+      <section class="home-shortcuts" aria-labelledby="home-shortcuts-title">
+        <div class="section-title">
+          <h2 id="home-shortcuts-title">Featured shortcuts</h2>
+        </div>
+        <div class="cards">
+          <a class="card project-link-card" href="https://bootlegproductions.github.io/Bootleg-Broadcast/">
+            <div class="card-content">
+              <span class="tag">Live project</span>
+              <h3>Bootleg Broadcast</h3>
+              <p>Channel-hop through a retro CRT with scheduled programmes and custom idents.</p>
+              <span class="project-open">Watch the broadcast →</span>
+            </div>
+          </a>
+          <a class="card project-link-card" href="weather.html">
+            <div class="card-content">
+              <span class="tag">Utility</span>
+              <h3>Live Weather App</h3>
+              <p>Look up forecasts, weather maps and local day and night conditions.</p>
+              <span class="project-open">Check the weather →</span>
+            </div>
+          </a>
+          <a class="card project-link-card" href="radio.html">
+            <div class="card-content">
+              <span class="tag">Interactive audio</span>
+              <h3>Pirate Radio</h3>
+              <p>Try three Fallout-inspired stations on a custom car-radio console.</p>
+              <span class="project-open">Tune in →</span>
+            </div>
+          </a>
+        </div>
+      </section>
+      <section class="boot-window home-showreel" aria-label="Bootleg Productions showreel">
+        <div class="window-bar">
+          <div class="lights" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
           </div>
-        </article>
-        <article class="card">
-          <div class="card-content">
-            <span class="tag">Utility</span>
-            <h3>Live Weather App</h3>
-            <p>Geolocation weather, search, pressure gauge, day/night logic and room for your new custom weather
-                        icon set.</p>
-          </div>
-        </article>
-        <article class="card">
-          <div class="card-content">
-            <span class="tag">Embedded media</span>
-            <h3>Pirate Radio</h3>
-            <p>A small persistent radio player lives in the header, with a full radio app page for stations and
-                        tuning.</p>
-          </div>
-        </article>
+          showcase.reel
+        </div>
+        <video id="home-showreel" playsinline controls muted loop preload="none"
+               poster="assets/gallery/Portfolio%20Websites%20Assets/Graphic%20Design%20Banner.webp"
+               src="assets/gallery/Portfolio%20Websites%20Assets/Bootleg%20Production%20Showcase%20Reel-web.mp4"></video>
       </section>
     </main>
     <footer class="shell footer">
       <div class="footer-left"><a class="footer-support" href="https://buymeacoffee.com/supportweb" target="_blank" rel="noopener noreferrer"><svg class="footer-coffee-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M7 12h16v9a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6Z" fill="currentColor"/><path d="M23 14h2a4 4 0 0 1 0 8h-2M5 29h21M11 3v5M16 2v5M21 3v5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span class="footer-support-copy"><strong>Buy me a coffee</strong><small>Thanks for supporting my work ♥</small></span></a><span class="footer-time"><span>LOCAL TIME</span><time id="local-clock"></time></span></div>
       <span class="footer-status"><span class="footer-online-dot" aria-hidden="true"></span>SYSTEM ONLINE</span>
     </footer>
+    <script src="js/home-reel.js?v=1" defer></script>
     <script src="js/gallery-data.js?v=boots-chat-3"></script>
     <script src="js/image-viewer.js?v=2" defer></script>
 <script src="js/app.js?v=image-viewer-2"></script>

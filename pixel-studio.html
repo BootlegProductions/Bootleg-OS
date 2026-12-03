@@ -16,10 +16,10 @@
     <meta name="twitter:title" content="Pixel Studio - Bootleg OS">
     <meta name="twitter:description" content="Pixel Studio — draw pixel art and animated GIFs in the browser.">
     <link rel="stylesheet" href="css/style.css?v=css-clean-1">
-    <link rel="stylesheet" href="css/pixel-studio.css?v=css-clean-1">
+    <link rel="stylesheet" href="css/pixel-studio.css?v=mobile-workspace-1">
   <link rel="stylesheet" href="css/app-layout.css?v=css-clean-1">
   </head>
-  <body>
+  <body class="pixel-studio-page">
     <header class="site-header">
       <div class="shell topbar">
         <a class="brand" href="index.html">
@@ -96,7 +96,7 @@
           <div class="tool-divider"></div>
           <div class="tool-field"><label for="pixel-palette-set">Palette</label><select id="pixel-palette-set"><option value="classic">Classic RGB</option><option value="pastel">Pastel</option><option value="retro">Retro 16</option><option value="grey">Greyscale</option></select></div>
           <div class="pixel-palette" id="pixel-palette" aria-label="Quick colours"></div>
-          <div class="tool-field"><label for="pixel-colour">Drawing colour</label><div class="pixel-colour-picker"><input type="color" id="pixel-colour" value="#ff0000"><input type="text" id="pixel-hex" value="#ff0000" maxlength="7" aria-label="Hex colour"></div></div>
+          <div class="tool-field pixel-drawing-colour"><label for="pixel-colour">Drawing colour</label><div class="pixel-colour-picker"><input type="color" id="pixel-colour" value="#ff0000"><input type="text" id="pixel-hex" value="#ff0000" maxlength="7" aria-label="Hex colour"></div></div>
           <details class="pixel-rgb-details"><summary>RGB sliders</summary><div class="pixel-rgb-controls">
             <label>Red <input id="pixel-red" type="range" min="0" max="255" value="255"><output id="pixel-red-value">255</output></label>
             <label>Green <input id="pixel-green" type="range" min="0" max="255" value="0"><output id="pixel-green-value">0</output></label>
@@ -104,7 +104,11 @@
           </div></details>
         </div></aside>
         <section class="pixel-main pixel-stage-panel card" aria-label="Canvas and frames">
-          <div class="pixel-main-bar"><span id="pixel-info">32 × 32 · frame 1</span><label class="pixel-onion"><input id="pixel-onion" type="checkbox" checked> Onion skin</label></div>
+          <div class="pixel-main-bar">
+            <span id="pixel-info">32 × 32 · frame 1</span>
+            <label class="pixel-onion"><input id="pixel-onion" type="checkbox" checked> Onion skin</label>
+            <button class="btn btn-small pixel-pan-toggle" id="pixel-pan" type="button" aria-pressed="false">Pan</button>
+          </div>
           <div class="pixel-canvas-shell" id="pixel-canvas-shell"><canvas id="pixel-canvas" width="512" height="512" aria-label="Pixel drawing canvas"></canvas></div>
           <div class="pixel-timeline"><div class="pixel-timeline-head"><h2>Frame strip</h2><small>Choose a frame to edit</small></div><div id="pixel-frames" class="pixel-frames" aria-label="Animation frames"></div></div>
           <section class="pixel-canvas-toolbar" aria-label="Canvas settings">
@@ -140,6 +144,7 @@
       <span class="footer-status"><span class="footer-online-dot" aria-hidden="true"></span>SYSTEM ONLINE</span>
     </footer>
     <script src="js/pixel-studio.bundle.js?v=pixel-studio-3" type="module"></script>
+    <script src="js/pixel-pan.js?v=1" defer></script>
     <script src="js/gallery-data.js?v=boots-chat-3"></script>
     <script src="js/image-viewer.js?v=2" defer></script>
 <script src="js/app.js?v=image-viewer-2"></script>

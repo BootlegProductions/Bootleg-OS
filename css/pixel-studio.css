@@ -294,39 +294,114 @@
     }
 }
 
-@media(max-width:760px) {
+.pixel-studio-layout .pixel-pan-toggle {
+    display: none;
+}
+
+/* Match Image Tools: keep the header from covering the editing surface. */
+.pixel-studio-page .site-header {
+    position: relative;
+    top: auto;
+}
+
+@media (max-width: 760px) {
+    .pixel-workspace {
+        padding-top: .5rem;
+    }
+
     .pixel-studio-layout {
-        grid-template-columns: 1fr
+        grid-template-columns: minmax(0, 1fr);
+        gap: .55rem;
     }
 
     .pixel-stage-panel {
-        grid-row: 1
-    }
-
-    .pixel-studio-layout .pixel-canvas-shell {
-        min-height: 280px;
-        padding: 12px;
-        max-height: 60dvh
-    }
-
-    .pixel-studio-layout .pixel-paint-panel .card-content {
-        grid-template-columns: 1fr 1fr;
-        column-gap: 16px
-    }
-
-    .pixel-paint-panel .eyebrow,
-    .pixel-paint-panel h2,
-    .pixel-paint-panel .tool-divider,
-    .pixel-paint-panel .pixel-rgb-details {
-        grid-column: 1/-1
-    }
-
-    .pixel-studio-layout .pixel-palette {
-        grid-template-columns: repeat(4, minmax(0, 1fr))
+        display: contents;
     }
 
     .pixel-studio-layout .pixel-main-bar {
-        padding: 10px;
-        font-size: .7rem
+        grid-row: 1;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: .35rem;
+        min-height: 44px;
+        padding: .35rem .55rem;
+        font-size: .7rem;
+    }
+
+    .pixel-studio-layout .pixel-pan-toggle {
+        display: inline-flex;
+        min-height: 44px;
+        padding-inline: .7rem;
+    }
+
+    .pixel-pan-toggle[aria-pressed=true] {
+        background: #9ce8cf;
+        color: #151e35;
+    }
+
+    .pixel-studio-layout .pixel-canvas-shell {
+        grid-row: 2;
+        min-height: 185px;
+        max-height: min(52vh, 420px);
+        max-height: min(52svh, 420px);
+        padding: .5rem;
+        align-content: safe center;
+    }
+
+    .pixel-canvas-shell[data-pan=true] > canvas {
+        pointer-events: none;
+    }
+
+    .pixel-paint-panel {
+        grid-row: 3;
+    }
+
+    .pixel-timeline {
+        grid-row: 4;
+    }
+
+    .pixel-canvas-toolbar {
+        grid-row: 5;
+    }
+
+    .pixel-studio-status {
+        grid-row: 6;
+    }
+
+    .pixel-animation-panel {
+        grid-row: 7;
+    }
+
+    .pixel-studio-layout .pixel-paint-panel .card-content {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: .45rem .65rem;
+        padding: .65rem;
+    }
+
+    .pixel-paint-panel .eyebrow,
+    .pixel-paint-panel .tool-divider {
+        display: none;
+    }
+
+    .pixel-paint-panel h2,
+    .pixel-paint-panel .pixel-tools,
+    .pixel-paint-panel .pixel-palette,
+    .pixel-paint-panel .pixel-rgb-details,
+    .pixel-drawing-colour {
+        grid-column: 1 / -1;
+    }
+
+    .pixel-studio-layout .pixel-tools {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .pixel-studio-layout .pixel-palette {
+        grid-template-columns: repeat(auto-fit, minmax(34px, 1fr));
+    }
+
+    .pixel-studio-layout .pixel-tools button,
+    .pixel-studio-layout #pixel-undo {
+        min-height: 44px;
     }
 }

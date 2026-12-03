@@ -7,3 +7,7 @@ A quick, newest-first record of site updates. The [README](README.md) explains w
 - **Image Tools:** Auto cutout now uses the lighter model on iPhone and iPad to reduce the chance of a reload during subject detection. PNG exports stay full-size; desktop still uses the detailed model.
 - **Repository cleanup:** Consolidated the old setup notes into one current README and removed unused blog-comment code and styles, plus the superseded downloader server. Kept the current helpers, project docs, media and redirects.
 - **Documentation:** Added this changelog and a rule to record future site updates alongside the changes.
+- **Homepage:** Added direct routes to Projects and Apps, linked the featured shortcuts, and switched the reel to a smaller 720p copy. On phones it plays on tap.
+- **Projects:** Moved Bootleg Broadcast, G4TCH’s ARCADE and Sweet Stop Honley into an illustrated featured row, updated the arcade handover and removed the duplicate Pi-Boy listing.
+- **Mobile editors:** Put the image and pixel canvases first on narrow screens, brought paint controls closer, widened touch targets and added a Pixel Studio pan mode.
+- **Apps:** Labelled browser, Windows helper and desktop extension requirements. Added a connection check for the YouTube helper and troubleshooting steps for Yarn.

@@ -98,6 +98,23 @@
     margin: 0;
 }
 
+.app-helper-check:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1rem;
+    margin-block: 1rem;
+}
+
+.app-helper-check p {
+    flex: 1 1 15rem;
+    margin: 0;
+}
+
+.app-helper-check button {
+    min-height: 44px;
+}
+
 .app-return {
     margin-block: 1.3rem;
 }

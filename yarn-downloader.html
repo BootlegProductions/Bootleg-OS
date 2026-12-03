@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Yarn.co Sequencer - Bootleg OS</title>
     <link rel="canonical" href="https://bootlegproductions.github.io/Bootleg-OS/yarn-downloader.html">
-    <meta name="description" content="Collect neighbouring Yarn clips and download MP4 sequences as one ZIP with Bootleg Helper.">
+    <meta name="description" content="Collect neighbouring Yarn clips with the Bootleg browser companion for desktop Chrome or Edge.">
     <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg?v=3">
     <meta property="og:title" content="Applications - Bootleg OS">
     <meta property="og:description" content="Browse the Bootleg OS app drawer — weather, world clock, pirate radio, image tools, archive scraper and video converter.">
@@ -90,7 +90,7 @@
             <div class="app-helper-action">
               <h2>Install the Yarn extension</h2>
               <a class="btn" href="downloads/Bootleg-Yarn-Browser-Companion.zip?v=2.2.1" download>Download Yarn extension 2.2.1</a>
-              <p>Desktop Chrome and Edge. Keep the Yarn page and sequence window open while preparing the ZIP.</p>
+              <p>Requires desktop Chrome or Edge. This extension does not run on iPhone or iPad. Keep the Yarn page and sequence window open while preparing the ZIP.</p>
             </div>
             <div class="app-helper-walkthrough">
               <h3>Set-up walkthrough</h3>
@@ -102,7 +102,16 @@
               <p>Already installed? Replace the files in your existing extension folder, click <strong>Reload</strong> on its extension card, close old sequencer windows, then refresh Yarn. Check that the new window says <strong>2.2.1</strong>.</p>
             </div>
           </aside>
-          <details><summary>Start from a link on Bootleg OS</summary>
+          <details>
+            <summary>What to check if it stops working</summary>
+            <ul>
+              <li>If <strong>Choose clips</strong> is missing, reload the extension in Chrome or Edge and refresh the Yarn clip page.</li>
+              <li>If Yarn shows <strong>403</strong> or refuses the clip, first try playing that clip normally on Yarn. The extension cannot grant access to a refused clip.</li>
+              <li>If the clip plays but the ZIP still fails, note the clip link, the extension version and the exact error.</li>
+            </ul>
+          </details>
+          <details>
+            <summary>Start from a link on Bootleg OS</summary>
             <form id="yarn-form">
               <label for="yarn-url">Starting Yarn clip</label>
               <input id="yarn-url" type="url" placeholder="https://yarn.co/yarn-clip/…" required>

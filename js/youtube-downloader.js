@@ -1,24 +1,60 @@
 (() => {
  const form=document.querySelector('#yt-form'),status=document.querySelector('#yt-status'),start=document.querySelector('#yt-start'),cancel=document.querySelector('#yt-cancel'),progress=document.querySelector('#yt-progress'),download=document.querySelector('#yt-download');
+ const helperCheck = document.getElementById('yt-check-helper');
+ const helperStatus = document.getElementById('yt-helper-status');
  let api='http://127.0.0.1:47832',job,stopped=false;
+ let checkingHelper;
  let local=true;
  try {const u=new URL(window.BOOTLEG_DOWNLOAD_API);if(u.protocol!=='https:')throw Error();api=u.origin;local=false}catch{}
- async function request(path,options={}){const r=await fetch(api+path,{...options,signal:AbortSignal.timeout(path==='/health'?120000:25000)});const data=await r.json();if(!r.ok)throw Error(data.error||'The download service is unavailable.');return data}
+ async function request(path,options={}){const r=await fetch(api+path,{...options,signal: options.signal ?? AbortSignal.timeout(25000)});const data=await r.json();if(!r.ok)throw Error(data.error||'The download service is unavailable.');return data}
+ function checkHelper() {
+  if (!checkingHelper) {
+   checkingHelper = (async () => {
+    helperStatus.textContent = 'Checking Bootleg Helper on this computer…';
+    helperCheck.disabled = true;
+
+    try {
+     const health = await request('/health', {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(8000)
+     });
+     if (!health.localHelper) {
+      throw new Error('The local service did not identify itself as Bootleg Helper.');
+     }
+     const update = document.getElementById('yt-helper-update');
+     if (update) update.hidden = (health.helperVersion || 1) >= 2;
+     helperStatus.textContent = 'Bootleg Helper is connected. This checks the connection, not whether YouTube will accept a specific video.';
+     return true;
+    } catch {
+     helperStatus.textContent = 'Could not reach Bootleg Helper. On your Windows PC, start the helper and allow local network access if your browser asks.';
+     return false;
+    } finally {
+     helperCheck.disabled = false;
+    }
+   })().finally(() => {
+    checkingHelper = null;
+   });
+  }
+
+  return checkingHelper;
+ }
+
+ helperCheck.closest('.app-helper-check').hidden = !local;
+ helperCheck.addEventListener('click', checkHelper);
  status.textContent=local?'Install Bootleg Helper once, then click Download.':'Paste a video link to begin.';
  start.disabled=false;
  document.querySelector('#yt-format').addEventListener('change',e=>{document.querySelector('#yt-quality').disabled=e.target.value==='mp3'});
  cancel.addEventListener('click',async()=>{stopped=true;try{await request('/jobs/'+job,{method:'DELETE'})}catch{}status.textContent='Download cancelled.';cancel.hidden=true;progress.hidden=true});
  form.addEventListener('submit',async e=>{
-  e.preventDefault();stopped=false;start.disabled=true;download.hidden=true;cancel.hidden=true;progress.hidden=false;progress.removeAttribute('value');status.textContent='Checking video…';document.querySelector('#yt-title').textContent='';
+  e.preventDefault();job=undefined;stopped=false;start.disabled=true;download.hidden=true;cancel.hidden=true;progress.hidden=false;progress.removeAttribute('value');status.textContent='Checking video…';document.querySelector('#yt-title').textContent='';
   try{
    const update=document.querySelector('#yt-helper-update');
    if(update)update.hidden=true;
    if(local){
     status.textContent='Connecting to Bootleg Helper…';
-    let health;
-    try {const response=await fetch(api+'/health',{signal:AbortSignal.timeout(30000)});if(response.ok)health=await response.json()}catch{}
-    if(!health?.localHelper)throw Error('Bootleg Helper is not connected. Run the setup above if this is your first time, then allow the connection and retry.');
-    if(update)update.hidden=(health.helperVersion||1)>=2;
+    if (!await checkHelper()) {
+     throw new Error('Bootleg Helper is not connected. See the connection check above.');
+    }
    }
    const checkingStarted=performance.now();
    status.textContent='Checking video on YouTube…';

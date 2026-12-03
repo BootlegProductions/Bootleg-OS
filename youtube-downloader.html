@@ -16,7 +16,7 @@
     <meta name="twitter:title" content="YouTube Downloader - Bootleg OS">
     <meta name="twitter:description" content="Video Converter — a Bootleg OS utility for converting video links.">
     <link rel="stylesheet" href="css/style.css?v=css-clean-1">
-  <link rel="stylesheet" href="css/app-layout.css?v=css-clean-1">
+  <link rel="stylesheet" href="css/app-layout.css?v=helper-check-1">
   </head>
   <body>
     <header class="site-header">
@@ -83,7 +83,7 @@
       <div class="app-helper-action">
         <h2>Set up once on Windows</h2>
         <a class="btn" href="downloads/Bootleg-Helper-Setup.cmd" download>Download Bootleg Helper</a>
-        <p>One install covers Yarn and YouTube on 64-bit Intel or AMD Windows.</p>
+        <p>Requires 64-bit Windows on an Intel or AMD PC. The helper does not run on iPhone or iPad.</p>
       </div>
       <div class="app-helper-walkthrough">
         <h3>Set-up walkthrough</h3>
@@ -94,7 +94,11 @@
         </ol>
       </div>
     </aside>
-    <p id="yt-helper-update" hidden>A helper update is available for title-based filenames. Use the setup button above to update.</p>
+    <div class="app-helper-check">
+      <button class="btn btn-small" id="yt-check-helper" type="button">Check helper connection</button>
+      <p id="yt-helper-status" role="status">Check that the helper is running before starting a download.</p>
+    </div>
+    <p id="yt-helper-update" hidden>A helper update is available for title-based filenames. Run the setup file and choose <kbd>R</kbd> to refresh the download tools.</p>
     <form id="yt-form" class="download-form">
     <label for="yt-url">YouTube video link</label><input id="yt-url" type="url" placeholder="https://www.youtube.com/watch?v=…" required>
     <div class="download-options"><label>Format <select id="yt-format"><option value="mp4">MP4 video</option><option value="mp3">MP3 audio · 192 kbps</option></select></label><label>Maximum video resolution <select id="yt-quality"><option value="720">720p · smaller file</option><option value="1080">1080p</option></select></label></div>
@@ -111,5 +115,5 @@
 <script src="js/app.js?v=image-viewer-2"></script>
     <script src="js/radio-data.js"></script>
     <script src="js/radio-player.js"></script>
-    <script src="js/download-config.js"></script><script src="js/youtube-downloader.js?v=windows-setup-3"></script>
+    <script src="js/download-config.js"></script><script src="js/youtube-downloader.js?v=helper-check-1"></script>
   </body></html>
