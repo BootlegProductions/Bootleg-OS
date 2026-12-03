@@ -18,3 +18,4 @@ A quick, newest-first record of site updates. The [README](README.md) explains w
 - **Bootleg.log:** Added an article on vibe coding, with an example from Bootleg OS and a checklist for testing before publishing.
 - **World Clock:** Added a scroll hint and keyboard focus to the world map frame.
 - **Projects:** Opened a Playable Games section with the existing browser-native Prism Break demo and its cabinet build story.
+- **Archive Link Scraper:** Clear now immediately cancels the active search, and partially failed searches say how many items could not be checked.
