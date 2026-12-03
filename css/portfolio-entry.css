@@ -1,15 +1,118 @@
-/* Homepage shortcuts, featured projects and app requirements. */
+/* Homepage welcome window and trailer. */
+.home-intro {
+    margin: 1.2rem 0 1rem;
+    overflow: hidden;
+    background: linear-gradient(112deg, #211936, #302344 54%, #4a305a);
+    color: #fff4e9;
+}
+
+.home-intro .home-intro-layout {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .48fr);
+    align-items: end;
+    gap: clamp(1rem, 2vw, 2rem);
+    padding: clamp(1rem, 3vw, 2.25rem) clamp(1rem, 4vw, 3.5rem) 0;
+}
+
+.home-intro-copy {
+    min-width: 0;
+    align-self: center;
+    padding-bottom: clamp(1rem, 3vw, 2.25rem);
+}
+
+.home-intro h1 {
+    max-width: none;
+    margin-block: .25rem .65rem;
+    color: #fff3e4;
+    font-size: clamp(1.85rem, 5.6vw, 5.3rem);
+    text-shadow: 0 2px 18px rgba(4, 5, 25, .3);
+}
+
+.home-intro p {
+    max-width: 60ch;
+    margin: 0;
+    color: #f7e9e2;
+    font: 700 1rem / 1.5 var(--font-mono);
+}
+
+.home-banner-character img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 330px;
+    object-fit: contain;
+    object-position: center bottom;
+}
+
 .welcome-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: .65rem;
-    margin-top: 1rem;
+    gap: .4rem 1rem;
+    margin-top: .65rem;
 }
 
-.welcome-actions .btn {
+.welcome-actions a {
+    display: inline-flex;
+    align-items: center;
+    gap: .35em;
     min-height: 44px;
+    color: var(--cyan);
+    font: 700 .85rem / 1.3 var(--font-mono);
+    text-underline-offset: .25em;
 }
 
+.welcome-actions a:hover,
+.welcome-actions a:focus-visible {
+    color: #fff4e9;
+}
+
+.home-showreel {
+    margin-bottom: 1.6rem;
+    background: #090d25;
+}
+
+.home-showreel video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 560px;
+    object-fit: contain;
+    background: #090d25;
+}
+
+@media (max-width: 700px) {
+    .home-intro .home-intro-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-intro p {
+        font-size: .9rem;
+    }
+
+    /* Dock the decorative character beside the links instead of stacking a second row. */
+    .welcome-actions {
+        min-height: 88px;
+        padding-inline-end: min(24vw, 112px);
+        align-content: center;
+        row-gap: 0;
+    }
+
+    .home-banner-character {
+        position: absolute;
+        right: clamp(.5rem, 3vw, 1.2rem);
+        bottom: 0;
+        width: min(25vw, 124px);
+        pointer-events: none;
+    }
+
+    .home-banner-character img {
+        max-height: 110px;
+        object-position: right bottom;
+    }
+}
+
+/* Homepage shortcuts, featured projects and app requirements. */
 .home-shortcuts {
     margin-block: 1.5rem;
 }
@@ -35,14 +138,4 @@
     margin: 0;
     color: #aeeaf0;
     font: 700 .72rem / 1.5 var(--font-mono);
-}
-
-@media (max-width: 540px) {
-    .welcome-actions {
-        gap: .5rem;
-    }
-
-    .welcome-actions .btn {
-        padding-inline: .75rem;
-    }
 }

@@ -3,36 +3,34 @@
 }
 
 .app-title-panel .app-heading-line {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(max-content, 22%);
+    display: flex;
     align-items: center;
-    gap: clamp(.65rem, 2vw, 2rem);
+    gap: clamp(.55rem, 1.6vw, 1.35rem);
+    margin-block: .2rem .7rem;
 }
 
 .app-heading-line h1 {
     min-width: 0;
+    margin: 0;
     overflow-wrap: anywhere;
 }
 
 .app-title-panel .app-heading-icon {
-    justify-self: center;
-    width: clamp(48px, 12.5vw, 192px);
-    height: clamp(48px, 12.5vw, 192px);
+    flex: none;
+    width: clamp(42px, 6vw, 76px);
+    height: clamp(42px, 6vw, 76px);
     margin: 0;
     background: linear-gradient(135deg, #312044, #18384a);
     border-radius: .45rem;
-    font-size: clamp(1.6rem, 6vw, 5.6rem);
+    font-size: clamp(1.45rem, 3vw, 3rem);
 }
 
 .app-title-panel .wx-search-card {
     align-content: start;
 }
 
-.app-title-panel .wx-search-card .app-heading-icon {
-    justify-self: end;
-    width: clamp(48px, 11vw, 168px);
-    height: clamp(48px, 11vw, 168px);
-    margin-inline-end: 9%;
+.app-header-content > p {
+    margin-block: 0;
 }
 
 .app-title-action {
@@ -40,17 +38,6 @@
 }
 
 @media (max-width: 640px) {
-    .app-title-panel .app-heading-line {
-        grid-template-columns: minmax(0, 1fr) minmax(max-content, 18%);
-    }
-
-    .app-title-panel .app-heading-icon,
-    .app-title-panel .wx-search-card .app-heading-icon {
-        width: clamp(48px, 14vw, 82px);
-        height: clamp(48px, 14vw, 82px);
-        font-size: clamp(1.6rem, 7vw, 2.6rem);
-    }
-
     .app-heading-line h1 {
         font-size: clamp(1.55rem, 7vw, 2.75rem);
     }
@@ -122,35 +109,5 @@
 @media (max-width: 640px) {
     .post-note.app-helper-setup {
         grid-template-columns: 1fr;
-    }
-}
-
-.app-title-panel .app-header-content {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(max-content, 22%);
-    align-items: center;
-    gap: clamp(.65rem, 2vw, 2rem);
-}
-
-.app-header-copy {
-    min-width: 0;
-}
-
-.app-header-copy h1 {
-    margin-block: .08em 0;
-    overflow-wrap: anywhere;
-}
-
-.app-header-copy>p {
-    margin-block: .7rem 0;
-}
-
-@media (max-width: 640px) {
-    .app-title-panel .app-header-content {
-        grid-template-columns: minmax(0, 1fr) minmax(max-content, 18%);
-    }
-
-    .app-header-copy h1 {
-        font-size: clamp(1.55rem, 7vw, 2.75rem);
     }
 }

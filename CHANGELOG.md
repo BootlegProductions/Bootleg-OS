@@ -11,3 +11,5 @@ A quick, newest-first record of site updates. The [README](README.md) explains w
 - **Projects:** Moved Bootleg Broadcast, G4TCH’s ARCADE and Sweet Stop Honley into an illustrated featured row, updated the arcade handover and removed the duplicate Pi-Boy listing.
 - **Mobile editors:** Put the image and pixel canvases first on narrow screens, brought paint controls closer, widened touch targets and added a Pixel Studio pan mode.
 - **Apps:** Labelled browser, Windows helper and desktop extension requirements. Added a connection check for the YouTube helper and troubleshooting steps for Yarn.
+- **Homepage:** Moved the animated showcase up under a shorter welcome window. Removed the category badges and kept the trailer small, muted and playable inline on phones.
+- **Apps:** Made each app card a full-card link and lined up all nine app icons with their page titles.

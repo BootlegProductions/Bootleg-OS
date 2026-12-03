@@ -16,8 +16,8 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Bootleg OS | Oliver Lewis — Creative Portfolio">
     <meta name="twitter:description" content="Web design, interactive tools, graphics, motion work and projects from Bootleg Productions.">
-    <link rel="stylesheet" href="css/style.css?v=css-clean-1">
-    <link rel="stylesheet" href="css/portfolio-entry.css?v=1">
+    <link rel="stylesheet" href="css/style.css?v=trailer-2">
+    <link rel="stylesheet" href="css/portfolio-entry.css?v=trailer-2">
 </head>
   <body>
     <header class="site-header">
@@ -85,22 +85,30 @@
           <div class="home-intro-copy">
             <span class="eyebrow">Creative portfolio</span>
             <h1>Digital Design Online.</h1>
-            <p>A personal creative hub for web projects, graphic design, motion, interactive tools and the growing Bootleg media universe.</p>
-            <div class="badge-list">
-              <span class="badge">Web design</span>
-              <span class="badge">Motion &amp; editing</span>
-              <span class="badge">Brand graphics</span>
-              <span class="badge">Interactive tools</span>
-            </div>
+            <p>My creative hub for websites, graphic design, video editing and interactive tools.</p>
             <div class="welcome-actions">
-              <a class="btn" href="projects.html">See what I’ve built</a>
-              <a class="btn" href="applications.html">Open the tools</a>
+              <a href="projects.html">See what I’ve built <span aria-hidden="true">→</span></a>
+              <a href="applications.html">Open the tools <span aria-hidden="true">→</span></a>
             </div>
           </div>
           <div class="home-banner-character">
-            <img src="assets/brand/Bootleg%20Girl.webp" alt="Bootleg Girl" loading="eager">
+            <img src="assets/brand/Bootleg%20Girl.webp" alt="" loading="eager">
           </div>
         </div>
+      </section>
+      <section class="boot-window home-showreel" aria-label="Bootleg Productions showreel">
+        <div class="window-bar">
+          <div class="lights" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          showcase.reel
+        </div>
+        <video id="home-showreel" aria-label="Graphic design, video editing and web design showcase"
+               playsinline controls muted loop preload="none"
+               poster="assets/gallery/Portfolio%20Websites%20Assets/Graphic%20Design%20Banner.webp"
+               src="assets/gallery/Portfolio%20Websites%20Assets/Bootleg%20Production%20Showcase%20Reel-web.mp4"></video>
       </section>
       <section class="section-title">
         <div>
@@ -172,25 +180,12 @@
           </a>
         </div>
       </section>
-      <section class="boot-window home-showreel" aria-label="Bootleg Productions showreel">
-        <div class="window-bar">
-          <div class="lights" aria-hidden="true">
-            <span></span>
-            <span></span>
-            <span></span>
-          </div>
-          showcase.reel
-        </div>
-        <video id="home-showreel" playsinline controls muted loop preload="none"
-               poster="assets/gallery/Portfolio%20Websites%20Assets/Graphic%20Design%20Banner.webp"
-               src="assets/gallery/Portfolio%20Websites%20Assets/Bootleg%20Production%20Showcase%20Reel-web.mp4"></video>
-      </section>
     </main>
     <footer class="shell footer">
       <div class="footer-left"><a class="footer-support" href="https://buymeacoffee.com/supportweb" target="_blank" rel="noopener noreferrer"><svg class="footer-coffee-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M7 12h16v9a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6Z" fill="currentColor"/><path d="M23 14h2a4 4 0 0 1 0 8h-2M5 29h21M11 3v5M16 2v5M21 3v5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span class="footer-support-copy"><strong>Buy me a coffee</strong><small>Thanks for supporting my work ♥</small></span></a><span class="footer-time"><span>LOCAL TIME</span><time id="local-clock"></time></span></div>
       <span class="footer-status"><span class="footer-online-dot" aria-hidden="true"></span>SYSTEM ONLINE</span>
     </footer>
-    <script src="js/home-reel.js?v=1" defer></script>
+    <script src="js/home-reel.js?v=2" defer></script>
     <script src="js/gallery-data.js?v=boots-chat-3"></script>
     <script src="js/image-viewer.js?v=2" defer></script>
 <script src="js/app.js?v=image-viewer-2"></script>
