@@ -19,3 +19,4 @@ A quick, newest-first record of site updates. The [README](README.md) explains w
 - **World Clock:** Added a scroll hint and keyboard focus to the world map frame.
 - **Projects:** Opened a Playable Games section with the existing browser-native Prism Break demo and its cabinet build story.
 - **Archive Link Scraper:** Clear now immediately cancels the active search, and partially failed searches say how many items could not be checked.
+- **Projects:** Removed the standalone Prism Break listing. The game is still available inside the G4TCH’s ARCADE cabinet preview.
