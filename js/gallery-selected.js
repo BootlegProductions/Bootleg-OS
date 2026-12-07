@@ -1,4 +1,4 @@
-// Curated titles and captions live outside the generated file index.
+// Curated entries and captions live outside the generated file index.
 (() => {
     const selected = {
         slug: 'selected-artwork',
@@ -28,9 +28,21 @@
         ]
     };
 
+    const welcomeLoop = {
+        name: 'Bootleg OS Welcome Loop',
+        file: 'assets/brand/bootleg-os-welcome-loop-2026-12.mp4',
+        type: 'mp4',
+        poster: 'assets/brand/bootleg-os-welcome-poster-2026-12.jpg',
+        description: 'The 18-second animation from the Bootleg OS homepage.'
+    };
+
     const categories = window.GALLERY_CATEGORIES || [];
     window.GALLERY_CATEGORIES = [
         selected,
-        ...categories.filter(category => category.slug !== selected.slug)
+        ...categories
+            .filter(category => category.slug !== selected.slug)
+            .map(category => category.slug === 'portfolio-websites-assets'
+                ? { ...category, files: [welcomeLoop, ...category.files] }
+                : category)
     ];
 })();
