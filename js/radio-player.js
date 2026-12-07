@@ -30,6 +30,7 @@
   audio.preload = "metadata";
   // Archive audio does not need CORS. Requiring it makes playable files fail.
   audio.volume = state.volume;
+  audio.muted = state.volume === 0;
   document.body.appendChild(audio);
 
   function clampIndex(index, length) {
@@ -224,7 +225,7 @@
       if (error.name === "NotAllowedError" || error.name === "AbortError") {
         state.needsGesture = true;
         stopWatchdog();
-        updateDisplays("Tap Play to resume audio");
+        updateDisplays("Tap to resume audio");
       } else {
         skipUnavailable(id, "Archive file failed");
       }
@@ -325,6 +326,8 @@
     );
 
     audio.volume = state.volume;
+    // Some mobile browsers ignore volume but still honour the mute property.
+    audio.muted = state.volume === 0;
     if (state.volume === 0) stopEffect();
 
     localStorage.setItem(
@@ -449,7 +452,7 @@
 
               <p>
                 <strong>${station.tracks.length}</strong>
-                archive tracks loaded
+                archive tracks
               </p>
 
               <button
