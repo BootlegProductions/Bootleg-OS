@@ -24,6 +24,8 @@ Open `http://localhost:8000/`. Keep `.nojekyll` at the root. The HTML, CSS, Java
 
 Put new files in the appropriate folder under `assets/gallery/` or `assets/project-media/`. On Windows, run [tools/refresh-content.bat](tools/refresh-content.bat) from your checkout to regenerate the two media indexes. Review the generated changes before committing; if you are editing an index by hand, keep the file paths relative and check the Gallery and relevant project page.
 
+The captions and ordering for the Gallery’s Selected Artwork folder live in `js/gallery-selected.js` so they aren’t lost when the generated index is refreshed.
+
 ## Maintain the apps
 
 - The [Archive Link Scraper](archive-scraper.html) uses Internet Archive directly in the browser. The [standalone Python version](tools/archive-link-scraper/README.md) is separate.

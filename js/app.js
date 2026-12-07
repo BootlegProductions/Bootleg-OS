@@ -40,6 +40,22 @@ function galleryPreview(category) {
 function galleryFileMarkup(file) {
     const imageTypes = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
     const videoTypes = ['mp4', 'webm'];
+    if (imageTypes.includes(file.type) && file.description) {
+        const escape = value => String(value ?? '').replace(
+            /[&<>"']/g,
+            character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]
+        );
+        return `
+            <figure class="gallery-item gallery-captioned-item">
+                <a href="${escape(file.file)}" target="_blank" rel="noopener">
+                    <img src="${escape(file.file)}" alt="${escape(file.alt || file.name)}" loading="lazy">
+                </a>
+                <figcaption>
+                    <strong>${escape(file.name)}</strong>
+                    ${escape(file.description)}
+                </figcaption>
+            </figure>`;
+    }
     if (imageTypes.includes(file.type)) {
         return `<article class="gallery-item"><a href="${file.file}" target="_blank"><img src="${file.file}" alt="${file.name}" loading="lazy"></a><p>${file.name}</p></article>`;
     }

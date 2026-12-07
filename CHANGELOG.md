@@ -2,6 +2,10 @@
 
 A quick, newest-first record of site updates. The [README](README.md) explains what Bootleg OS is and how to maintain it.
 
+## 2026-12-07
+
+- **Gallery:** Added Nuclear Bombshell, Little Fella and By Design to Graphic Design’s Selected Artwork folder, with captions and enlarged previews.
+
 ## 2026-12-03
 
 - **Image Tools:** Auto cutout now uses the lighter model on iPhone and iPad to reduce the chance of a reload during subject detection. PNG exports stay full-size; desktop still uses the detailed model.

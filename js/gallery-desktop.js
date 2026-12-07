@@ -7,7 +7,7 @@
     const videoTypes = new Set(['mp4', 'webm', 'mov']);
     const groups = [
         {slug:'sketches', title:'Sketches', note:'Pencil, colour and pages straight from the sketchbook.', folders:['sketches']},
-        {slug:'graphic-design', title:'Graphic Design', note:'Print, merchandise and experiments in colour.', folders:['redbubble-designs','posters','stickers','vaporwave-surreal-memes','seasonal-design-elements','business-cards','social-media-graphics','youtube-thumbnails']},
+        {slug:'graphic-design', title:'Graphic Design', note:'Print, merchandise and experiments in colour.', folders:['selected-artwork','redbubble-designs','posters','stickers','vaporwave-surreal-memes','seasonal-design-elements','business-cards','social-media-graphics','youtube-thumbnails']},
         {slug:'brand-motion', title:'Brand & Motion', note:'Channel identities, animated idents and the Boots sprite archive.', folders:['bootleg-broadcast-logos','bootleg-broadcast-animated-logos','logos','boots-pixel-assistant','portfolio-websites-assets']},
         {slug:'projects-photography', title:'Projects & Photography', note:'Interface studies, development files and photographs.', folders:[]},
     ];
@@ -93,7 +93,7 @@
         $('.archive-preview-details a').href = item.file;
         const media = document.createElement(videoTypes.has(item.type) ? 'video' : 'img');
         if (media.tagName === 'VIDEO') {media.controls = true;media.playsInline = true;media.preload = 'metadata';media.setAttribute('aria-label',item.name);}
-        else {media.alt = item.name;media.draggable = false;}
+        else {media.alt = item.alt || item.name;media.draggable = false;}
         media.src = item.file;
         previewMedia.replaceChildren(media);
     }

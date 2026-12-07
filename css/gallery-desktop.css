@@ -696,3 +696,26 @@
         transition: none
     }
 }
+
+
+/* Captioned work in the selected-artwork folder. */
+.gallery-captioned-item {
+    margin: 0;
+}
+
+.gallery-captioned-item img {
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+}
+
+.gallery-captioned-item figcaption {
+    padding: .85rem;
+    font-size: .9rem;
+    line-height: 1.4;
+}
+
+.gallery-captioned-item figcaption strong {
+    display: block;
+    margin-bottom: .25rem;
+}
