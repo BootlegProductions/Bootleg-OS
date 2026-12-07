@@ -1,224 +1,292 @@
-/* BOOTLEG OS // Pirate Radio full page */
+/* BOOTLEG OS // Pirate Radio receiver */
+.radio-receiver {
+    --radio-green: #a0f5aa;
+    --radio-metal: #273139;
+    --radio-ink: #10161a;
+    color: #e5eef0;
+    background: #1a2228;
+    border: 1px solid #4b5964;
+}
+
+.receiver-deck {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    padding: clamp(1rem, 3vw, 2.5rem);
+    background: repeating-linear-gradient(135deg, transparent 0 8px, #ffffff03 8px 9px);
+}
+
+.receiver-illustration {
+    min-width: 0;
+    border: 1px solid #3c4850;
+    border-radius: 12px;
+    background: radial-gradient(ellipse at center, #4a5459 0, #14181b 74%);
+}
 
 .boombox-stage {
     position: relative;
-    width: min(1180px, 100%);
-    margin: 0 auto;
-    overflow: visible;
-
-    /* Keep the boombox layers separate from the rest of the page */
     isolation: isolate;
-    z-index: 0;
+    max-width: 950px;
+    margin: auto;
 }
 
-/* Override the global .card img styling specifically for the boombox */
-.card img.radio-boombox,
 .radio-boombox {
     position: relative;
-    z-index: 3;
-
+    z-index: 1;
+    display: block;
     width: 100%;
     height: auto;
-    max-height: none;
-
-    display: block;
-    object-fit: contain;
-
-    /* IMPORTANT:
-       Allows the green display to show through
-       the transparent hole in the PNG */
-    background: transparent;
-
-    filter: drop-shadow(0 28px 32px rgba(0, 0, 0, .42));
-
+    filter: drop-shadow(0 12px 14px #080b0bd1);
     pointer-events: none;
 }
 
-/* Digital screen sits BEHIND the transparent boombox PNG */
+/* The cabinet illustration has a transparent opening for this display. */
 .boombox-screen {
     position: absolute;
-    z-index: 2;
-
-    left: 28.7%;
-    top: 25%;
-
-    width: 43.6%;
+    inset: 25% 27.7% auto 28.7%;
     height: 14%;
-
-    overflow: hidden;
-
     display: grid;
-    align-content: center;
-    gap: .22rem;
+    place-items: center;
+    overflow: hidden;
+    border-radius: .3rem;
+    color: #789685;
+    background: #0b1811;
+    font: 700 clamp(.68rem, 2vw, 1.25rem) var(--font-mono);
+}
 
-    padding: .65rem 1rem;
+[data-receiver="on"] .boombox-screen {
+    color: var(--radio-green);
+    text-shadow: 0 0 8px #78fd9780;
+}
 
-    color: #94ff9b;
+.receiver-panel {
+    min-width: 0;
+    display: grid;
+    gap: .8rem;
+}
 
-    background:
-        radial-gradient(circle at 50% 40%,
-            rgba(50, 255, 100, .12),
-            transparent 65%),
-        #031309;
-
-    border-radius: 8px;
-
+.receiver-display {
+    display: grid;
+    gap: .5rem;
+    min-width: 0;
+    padding: .95rem 1rem;
+    border: 1px solid #4d5d5b;
+    border-radius: 9px;
+    color: #d5e7d8;
+    background: #101d18;
+    box-shadow: inset 0 2px 12px #080d07;
     font-family: var(--font-mono);
-
-    text-shadow:
-        0 0 8px rgba(148, 255, 155, .72);
 }
 
-.boombox-screen-top {
+.receiver-band,
+.receiver-frequency {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-
-    font-weight: 900;
-    letter-spacing: .08em;
+    gap: .35rem .7rem;
 }
 
-.boombox-station {
-    font-weight: 900;
-    letter-spacing: .08em;
-
-
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+.receiver-band {
+    color: #aeccbd;
+    font-size: .72rem;
+    letter-spacing: .14em;
 }
 
-.boombox-track {
-    color: #ffd5ff;
-
-    font-size: .82rem;
-
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-
-    text-shadow:
-        0 0 7px rgba(255, 101, 216, .45);
+.receiver-led {
+    width: .65rem;
+    height: .65rem;
+    border-radius: 50%;
+    background: #51655b;
 }
 
-.boombox-screen-top,
-.boombox-station,
-.boombox-track {
-    position: relative;
-    top: 7px;
+[data-receiver="on"] .receiver-led {
+    background: var(--radio-green);
+    box-shadow: 0 0 12px #9ffaab80;
 }
 
-.boombox-bars {
-    position: absolute;
+[data-receiver="tuning"] .receiver-led {
+    background: #f5bd78;
+}
 
-    inset: auto .9rem -.1rem .9rem;
+.receiver-frequency strong {
+    color: var(--radio-green);
+    font-size: clamp(1.65rem, 3.4vw, 2.6rem);
+    letter-spacing: -.08em;
+}
 
-    height: 17px;
+.receiver-frequency [role="status"] {
+    max-width: 100%;
+    color: #f4d39f;
+    font-size: .75rem;
+}
 
+[data-receiver="on"] .receiver-frequency [role="status"] {
+    color: var(--radio-green);
+}
+
+.receiver-station {
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.receiver-track {
+    display: grid;
+    gap: .2rem;
+    min-width: 0;
+    padding-top: .55rem;
+    border-top: 1px solid #3c4a40;
+    overflow-wrap: anywhere;
+}
+
+.receiver-track > span,
+.receiver-track > small {
+    color: #a9c6b6;
+    font-size: .72rem;
+}
+
+.receiver-power {
     display: flex;
-    gap: 4px;
-    align-items: end;
-
-    opacity: .68;
-}
-
-.boombox-bars i {
-    flex: 1;
-    min-width: 3px;
-
-    background: #94ff9b;
-
-    animation:
-        boomboxBars 1s steps(4) infinite alternate;
-}
-
-.boombox-bars i:nth-child(2n) {
-    animation-delay: .15s;
-}
-
-.boombox-bars i:nth-child(3n) {
-    animation-delay: .3s;
-}
-
-.boombox-bars i:nth-child(4n) {
-    animation-delay: .45s;
-}
-
-
-@keyframes boomboxBars {
-    from {
-        height: 20%;
-    }
-
-    to {
-        height: 100%;
-    }
-}
-
-.radio-controls-main {
+    min-height: 48px;
     justify-content: center;
     align-items: center;
-
-    padding: 1rem .4rem .2rem;
+    gap: .6rem;
+    background: var(--radio-green);
+    color: #101d18;
+    font-weight: 800;
 }
 
-.radio-volume-label {
-    color: var(--cyan);
-
-    font:
-        900 .85rem var(--font-mono);
-
-    padding: .55rem .75rem;
-
-    border:
-        1px solid rgba(98, 239, 255, .32);
-
-    border-radius: 8px;
+[data-receiver="on"] .receiver-power {
+    background: #f1cc8d;
 }
 
-.station-list.radio-stations {
-    margin-top: 1.25rem;
+.receiver-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .7rem;
 }
 
-.radio-station-card {
-    transition:
-        transform .2s ease,
-        border-color .2s ease,
-        box-shadow .2s ease;
+.receiver-control-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .3rem;
+    min-width: 0;
+}
+
+.receiver-control-group > span {
+    grid-column: 1 / -1;
+    color: #c1d0d6;
+    font: 700 .7rem var(--font-mono);
+    letter-spacing: .13em;
+}
+
+.receiver-control-group button,
+.receiver-effects {
+    min-height: 44px;
+    min-width: 0;
+    padding: .25rem .45rem;
+    border: 1px solid #54616b;
+    border-radius: 5px;
+    background: var(--radio-metal);
+    color: #f0f5f7;
+    cursor: pointer;
+}
+
+.receiver-control-group button {
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+.receiver-control-group button:hover,
+.receiver-effects:hover {
+    background: #3b4850;
+}
+
+.receiver-mix {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: center;
+    gap: .6rem;
+}
+
+.receiver-volume {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: center;
+    gap: .15rem .5rem;
+    min-width: 0;
+    color: #e5eef0;
+    font: 700 .75rem var(--font-mono);
+}
+
+.receiver-volume > span {
+    grid-column: 1 / -1;
+}
+
+.receiver-volume input {
+    width: 100%;
+    min-width: 0;
+    min-height: 34px;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--radio-green);
+}
+
+.receiver-effects[aria-pressed="true"] {
+    color: var(--radio-green);
+}
+
+.receiver-presets {
+    margin-top: 1.45rem;
+}
+
+.receiver-presets-heading p {
+    margin-bottom: .75rem;
+    max-width: 58ch;
 }
 
 .radio-station-card.is-active {
-    border-color:
-        rgba(149, 255, 141, .58);
-
-    box-shadow:
-        0 0 24px rgba(149, 255, 141, .15);
+    border-color: #95ff8d94;
+    box-shadow: 0 0 20px #95ff8d25;
 }
 
-.radio-station-card:hover {
-    transform:
-        translateY(-3px);
+.radio-station-card button[aria-pressed="true"] {
+    background: #a0f5aa;
+    color: #101d18;
 }
 
 .archive-credit {
     margin-top: 1.2rem;
-
-    border-color:
-        rgba(98, 239, 255, .35);
+    border-color: #62efff59;
 }
 
-@media (max-width: 760px) {
+.radio-receiver :focus-visible,
+.receiver-presets :focus-visible {
+    outline: 2px solid #f5bd78;
+    outline-offset: 3px;
+}
 
-    .boombox-screen {
-        padding: .35rem .55rem;
-        font-size: .7rem;
+@media (max-width: 800px) {
+    .receiver-deck {
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    .boombox-track {
-        display: none;
+    .receiver-panel {
+        grid-row: 1;
     }
 
-    .boombox-bars {
-        height: 9px;
+    .receiver-illustration {
+        max-width: 540px;
+        width: 100%;
+        justify-self: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .radio-receiver *,
+    .receiver-presets * {
+        scroll-behavior: auto;
+        transition: none;
     }
 }

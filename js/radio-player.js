@@ -7,6 +7,10 @@
     stationIndex: Number(localStorage.getItem("bootlegRadioStation") ?? stations.findIndex(station => station.id === "oldies")),
     trackIndex: Number(localStorage.getItem("bootlegRadioTrack") || 0),
     playing: false,
+    starting: false,
+    needsGesture: false,
+    statusMessage: "",
+    soundEffects: localStorage.getItem("bootlegRadioEffects") !== "0",
     wantsPlayback: sessionStorage.getItem("bootlegRadioWanted") === "1",
     volume: Number(localStorage.getItem("bootlegRadioVolume") || 0.7),
 
@@ -15,6 +19,7 @@
     powerRotation: 0
   };
 
+  state.volume = Number.isFinite(state.volume) ? Math.min(1, Math.max(0, state.volume)) : 0.7;
   state.stationIndex = clampIndex(state.stationIndex, stations.length);
   state.trackIndex = clampIndex(
     state.trackIndex,
@@ -28,7 +33,7 @@
   document.body.appendChild(audio);
 
   function clampIndex(index, length) {
-    if (!length) return 0;
+    if (!length || !Number.isInteger(index)) return 0;
     return ((index % length) + length) % length;
   }
 
@@ -43,10 +48,83 @@
 
   let loadTimer;
   let loadingId = 0;
+  let playRequest = 0;
+  let effectContext;
+  let noiseBuffer;
+  let activeEffect;
+  let effectRequest = 0;
   let pageSuspended = false;
   let attempted = new Set();
   let lastProgress = 0;
   const LOAD_TIMEOUT = 18000;
+
+  // Local receiver sounds only. Do not route streamed music through Web Audio.
+  function stopEffect() {
+    effectRequest++;
+    if (!activeEffect) return;
+    activeEffect.disconnect();
+    activeEffect = null;
+  }
+
+  function receiverEffect(kind) {
+    stopEffect();
+    if (!state.soundEffects || state.volume <= 0 || audio.muted) return;
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) return;
+    const request = effectRequest;
+
+    function burst() {
+      if (request !== effectRequest || pageSuspended || !state.soundEffects || state.volume <= 0 || audio.muted) return;
+      const now = effectContext.currentTime;
+      const tuning = kind === "tune";
+      const length = tuning ? 0.16 : 0.085;
+      const output = effectContext.createGain();
+      output.gain.setValueAtTime(0, now);
+      output.gain.linearRampToValueAtTime(state.volume * (tuning ? 0.07 : 0.05), now + 0.012);
+      output.gain.linearRampToValueAtTime(0, now + length);
+      output.connect(effectContext.destination);
+      activeEffect = output;
+
+      const tone = effectContext.createOscillator();
+      tone.type = tuning ? "sine" : "triangle";
+      tone.frequency.setValueAtTime(tuning ? 610 : kind === "on" ? 145 : 205, now);
+      tone.frequency.exponentialRampToValueAtTime(tuning ? 205 : kind === "on" ? 240 : 90, now + length);
+      tone.connect(output);
+      tone.start(now);
+      tone.stop(now + length);
+      tone.onended = () => {
+        if (activeEffect === output) {
+          output.disconnect();
+          activeEffect = null;
+        }
+      };
+
+      if (tuning) {
+        if (!noiseBuffer) {
+          noiseBuffer = effectContext.createBuffer(1, Math.ceil(effectContext.sampleRate * 0.18), effectContext.sampleRate);
+          const samples = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+        }
+        const hiss = effectContext.createBufferSource();
+        const filter = effectContext.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 1250;
+        hiss.buffer = noiseBuffer;
+        hiss.connect(filter);
+        filter.connect(output);
+        hiss.start(now);
+        hiss.stop(now + length);
+      }
+    }
+
+    try {
+      effectContext ||= new Context();
+      if (effectContext.state === "running") burst();
+      else effectContext.resume().then(burst).catch(() => {});
+    } catch {
+      // A browser can disallow effects without affecting the actual radio.
+    }
+  }
   function stopWatchdog() { clearTimeout(loadTimer); }
   function watchPlayback(id = loadingId) {
     stopWatchdog();
@@ -69,6 +147,7 @@
       sessionStorage.setItem("bootlegRadioWanted", "0");
       audio.pause();
       state.playing = false;
+      state.starting = false;
       updateDisplays("Several tracks failed · try another station");
       return;
     }
@@ -88,6 +167,9 @@
     if (!track) return;
     stopWatchdog();
     const id = ++loadingId;
+    playRequest++;
+    state.starting = false;
+    state.needsGesture = false;
     if (!restore) localStorage.setItem("bootlegRadioTime", "0");
     const savedTime = restore ? Number(localStorage.getItem("bootlegRadioTime") || 0) : 0;
     audio.pause();
@@ -111,55 +193,66 @@
       state.trackIndex
     );
 
-    updateDisplays();
+    updateDisplays("");
 
     if (autoplay) play();
   }
 
   function play() {
-    const track = currentTrack();
-    if (!track) return;
-
-    if (!audio.src) {
-      loadTrack(false);
-    }
+    if (!currentTrack()) return;
+    if (!audio.src) loadTrack(false);
 
     state.wantsPlayback = true;
+    state.starting = true;
+    state.needsGesture = false;
     sessionStorage.setItem("bootlegRadioWanted", "1");
-    updateDisplays("TUNING...");
+    updateDisplays("ACQUIRING SIGNAL");
     watchPlayback();
     const id = loadingId;
-    audio
-      .play()
-      .then(() => {
-        if (id !== loadingId) return;
-        state.playing = true;
-        updateDisplays();
-      })
-      .catch(error => {
-        if (id !== loadingId || pageSuspended || !state.wantsPlayback) return;
-        state.playing = false;
-        if (error.name === "NotAllowedError") {
-          stopWatchdog();
-          updateDisplays("Tap Play to resume audio");
-        } else if (error.name !== "AbortError") {
-          skipUnavailable(id, "Archive file failed");
-        }
-      });
+    const request = ++playRequest;
+    const cancelled = () => request !== playRequest || id !== loadingId || pageSuspended || !state.wantsPlayback;
+
+    audio.play().then(() => {
+      if (cancelled()) return;
+      state.starting = false;
+      state.playing = true;
+      updateDisplays("");
+    }).catch(error => {
+      if (cancelled()) return;
+      state.starting = false;
+      state.playing = false;
+      if (error.name === "NotAllowedError" || error.name === "AbortError") {
+        state.needsGesture = true;
+        stopWatchdog();
+        updateDisplays("Tap Play to resume audio");
+      } else {
+        skipUnavailable(id, "Archive file failed");
+      }
+    });
   }
 
   function pause() {
     state.wantsPlayback = false;
+    state.starting = false;
+    state.needsGesture = false;
+    playRequest++;
     sessionStorage.setItem("bootlegRadioWanted", "0");
     audio.pause();
     stopWatchdog();
     savePosition();
     state.playing = false;
-    updateDisplays();
+    updateDisplays("");
   }
 
   function togglePlay() {
-    state.playing ? pause() : play();
+    const switchingOff = state.playing || state.starting;
+    receiverEffect(switchingOff ? "off" : "on");
+    if (switchingOff) pause();
+    else {
+      attempted.clear();
+      if (audio.error) loadTrack(false, true);
+      play();
+    }
   }
 
   function nextTrack() {
@@ -186,31 +279,22 @@
     loadTrack(state.wantsPlayback);
   }
 
-function spinTuningDial(direction = 1) {
-  state.tuningRotation += 90 * direction;
-
-  document
-    .querySelectorAll(
-      ".mini-radio .tuning-dial .dial-rotator, [data-radio-tune-dial]"
-    )
-    .forEach(el => {
+  function spinTuningDial(direction = 1) {
+    state.tuningRotation += 90 * direction;
+    document.querySelectorAll(".mini-radio .tuning-dial .dial-rotator").forEach(el => {
       el.style.transform = `translate(-50%, -50%) rotate(${state.tuningRotation}deg)`;
     });
-}
+  }
 
-  function tuneStation(direction = 1) {
+  function tuneStation(index, direction = 1) {
+    const next = clampIndex(index, stations.length);
+    if (next === state.stationIndex) return;
+    if (state.wantsPlayback && !state.needsGesture) receiverEffect("tune");
     attempted.clear();
-    state.stationIndex = clampIndex(
-      state.stationIndex + direction,
-      stations.length
-    );
-
+    state.stationIndex = next;
     state.trackIndex = 0;
-
     spinTuningDial(direction);
-
     loadTrack(state.wantsPlayback);
-
     refreshActiveCards();
   }
 
@@ -241,6 +325,7 @@ function spinTuningDial(direction = 1) {
     );
 
     audio.volume = state.volume;
+    if (state.volume === 0) stopEffect();
 
     localStorage.setItem(
       "bootlegRadioVolume",
@@ -250,7 +335,9 @@ function spinTuningDial(direction = 1) {
     updateDisplays();
   }
 
-  function updateDisplays(message = "") {
+  function updateDisplays(message) {
+    if (message !== undefined) state.statusMessage = message;
+    const statusMessage = state.statusMessage;
     const station = currentStation();
     const track = currentTrack();
 
@@ -281,15 +368,23 @@ function spinTuningDial(direction = 1) {
         el.textContent = trackText;
       });
 
+    document.querySelectorAll("[data-radio-artist]").forEach(el => {
+      const artist = track?.artist;
+      el.textContent = artist && artist.toLowerCase() !== "internet archive" ? artist : "Internet Archive recording";
+    });
+    document.querySelectorAll("[data-receiver]").forEach(el => {
+      el.dataset.receiver = state.playing ? "on" : state.starting ? "tuning" : "standby";
+    });
+
     document
       .querySelectorAll("[data-radio-status]")
       .forEach(el => {
         el.textContent =
-          message ||
+          statusMessage ||
           (state.playing ? "ON AIR" : "STANDBY");
       });
     document.querySelectorAll("[data-radio-status-short]").forEach(el => {
-      el.textContent = message || (state.playing ? "ON AIR" : state.wantsPlayback ? "READY · tap Play" : "STANDBY");
+      el.textContent = statusMessage || (state.playing ? "ON AIR" : state.wantsPlayback ? "READY · tap Play" : "STANDBY");
     });
 
     document
@@ -299,15 +394,29 @@ function spinTuningDial(direction = 1) {
           `${Math.round(state.volume * 100)}%`;
       });
 
-    document
-      .querySelectorAll("[data-radio-play]")
-      .forEach(el => {
-        el.textContent =
-          state.playing ? "Pause" : "Play";
-      });
-    document.querySelectorAll('.mobile-radio-stations [data-select-station]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.selectStation)===state.stationIndex)));
-    const mobileVolume=document.querySelector('.mobile-radio-volume');if(mobileVolume)mobileVolume.value=String(Math.round(state.volume*100));
-    document.querySelectorAll('.mobile-radio [data-play-radio]').forEach(el=>el.setAttribute('aria-label',state.playing?'Pause radio':'Play radio'));
+    const powerActive = state.playing || state.starting;
+    document.querySelectorAll("[data-radio-play]").forEach(el => {
+      el.textContent = state.starting ? "Cancel" : state.playing ? "Pause" : "Play";
+      el.setAttribute("aria-label", state.starting ? "Cancel radio connection" : state.playing ? "Pause radio" : "Play radio");
+    });
+    document.querySelectorAll("[data-radio-power-label]").forEach(el => {
+      el.textContent = state.starting ? "Cancel tuning" : state.playing ? "Power off" : state.needsGesture ? "Resume audio" : "Power on";
+    });
+    document.querySelectorAll("[data-radio-effects]").forEach(el => {
+      el.setAttribute("aria-pressed", String(state.soundEffects));
+      el.textContent = state.soundEffects ? "Effects on" : "Effects off";
+    });
+    document.querySelectorAll(".mini-radio .volume-dial").forEach(el => {
+      el.title = powerActive ? "Turn radio off" : "Turn radio on";
+      el.setAttribute("aria-label", el.title);
+    });
+    document.querySelectorAll(".mobile-radio-stations [data-select-station], .radio-stations [data-select-station]").forEach(el => {
+      el.setAttribute("aria-pressed", String(Number(el.dataset.selectStation) === state.stationIndex));
+    });
+    document.querySelectorAll("[data-radio-volume-input], .mobile-radio-volume").forEach(el => {
+      el.value = String(Math.round(state.volume * 100));
+    });
+    setPowerDial(powerActive);
 
   }
 
@@ -370,105 +479,28 @@ function spinTuningDial(direction = 1) {
 
   function bindControls() {
     document.addEventListener("click", event => {
-      const play = event.target.closest(
-        "[data-play-radio]"
-      );
-
-      if (play) {
+      const target = event.target;
+      if (target.closest("[data-play-radio]") || target.closest(".mini-radio .volume-dial")) {
         togglePlay();
+        return;
       }
-
-      /*
-        MINI RADIO LEFT DIAL
-        Acts as power/play toggle.
-
-        OFF -> 0deg
-        ON  -> 60deg
-      */
-      const powerDial = event.target.closest(
-        ".mini-radio .volume-dial"
-      );
-
-      if (powerDial) {
-        const turningOn = !state.playing;
-
-        setPowerDial(turningOn);
-
-        togglePlay();
+      if (target.closest("[data-next-track]")) { nextTrack(); return; }
+      if (target.closest("[data-prev-track]")) { prevTrack(); return; }
+      const selection = target.closest("[data-select-station]");
+      if (selection) { tuneStation(Number(selection.dataset.selectStation)); return; }
+      if (target.closest("[data-tune-prev]")) { tuneStation(state.stationIndex - 1, -1); return; }
+      if (target.closest("[data-tune-next], .tuning-dial")) { tuneStation(state.stationIndex + 1); return; }
+      if (target.closest("[data-volume-up]")) { changeVolume(0.1); return; }
+      if (target.closest("[data-volume-down]")) { changeVolume(-0.1); return; }
+      if (target.closest("[data-radio-effects]")) {
+        state.soundEffects = !state.soundEffects;
+        localStorage.setItem("bootlegRadioEffects", state.soundEffects ? "1" : "0");
+        if (!state.soundEffects) stopEffect();
+        updateDisplays();
       }
-
-      const next = event.target.closest(
-        "[data-next-track]"
-      );
-
-      if (next) {
-        nextTrack();
-      }
-
-      const prev = event.target.closest(
-        "[data-prev-track]"
-      );
-
-      if (prev) {
-        prevTrack();
-      }
-
-      /*
-        MINI RADIO RIGHT DIAL
-        Quarter-turn whenever
-        changing station.
-      */
-      const tune = event.target.closest(
-        "[data-tune-next], .tuning-dial"
-      );
-
-      if (
-        tune &&
-        !tune.matches("[data-select-station]")
-      ) {
-        tuneStation(1);
-      }
-
-      const volUp = event.target.closest(
-        "[data-volume-up]"
-      );
-
-      if (volUp) {
-        changeVolume(0.1);
-      }
-
-      const volDown = event.target.closest(
-        "[data-volume-down]"
-      );
-
-      if (volDown) {
-        changeVolume(-0.1);
-      }
-
-      const select = event.target.closest(
-        "[data-select-station]"
-      );
-
-      if (select) {
-        attempted.clear();
-        state.stationIndex = clampIndex(
-          Number(select.dataset.selectStation),
-          stations.length
-        );
-
-        state.trackIndex = 0;
-
-        /*
-          Give the tuning dial one full spin
-          when selecting a station from the
-          full radio page too.
-        */
-        spinTuningDial(1);
-
-        loadTrack(state.wantsPlayback);
-
-        refreshActiveCards();
-      }
+    });
+    document.querySelectorAll("[data-radio-volume-input]").forEach(input => {
+      input.addEventListener("input", () => changeVolume(Number(input.value) / 100 - state.volume));
     });
 
     audio.addEventListener("ended", () => {
@@ -502,21 +534,17 @@ function spinTuningDial(direction = 1) {
     });
     audio.addEventListener("stalled", () => { if (state.wantsPlayback) watchPlayback(); });
     audio.addEventListener("waiting", () => { if (state.wantsPlayback) watchPlayback(); });
-    audio.addEventListener("playing", () => { if (state.wantsPlayback) watchPlayback(); });
-
-    audio.addEventListener("play", () => {
+    audio.addEventListener("playing", () => {
+      if (pageSuspended || !state.wantsPlayback || audio.paused) return;
+      state.starting = false;
       state.playing = true;
-
-      setPowerDial(true);
-
-      updateDisplays();
+      updateDisplays("");
+      watchPlayback();
     });
 
     audio.addEventListener("pause", () => {
+      if (pageSuspended || state.starting || audio.paused === false) return;
       state.playing = false;
-
-      setPowerDial(false);
-
       updateDisplays();
     });
   }
@@ -528,6 +556,8 @@ function spinTuningDial(direction = 1) {
     pageSuspended = true;
     stopWatchdog();
     loadingId++;
+    playRequest++;
+    stopEffect();
     audio.pause();
   });
   window.addEventListener("pageshow", event => {

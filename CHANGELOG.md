@@ -4,6 +4,7 @@ A quick, newest-first record of site updates. The [README](README.md) explains w
 
 ## 2026-12-07
 
+- **Pirate Radio:** Rebuilt the full-size receiver with clearer power, track, station and volume controls. Added optional power clicks and tuning static, and fixed shared controls during startup and resume.
 - **Homepage:** Replaced the showcase with the new Bootleg OS welcome animation and matching poster; it stays muted and respects reduced motion. The original showcase remains in the Gallery Archive.
 - **Gallery:** Added Nuclear Bombshell, Little Fella and By Design to Graphic Design’s Selected Artwork folder, with captions and enlarged previews.
 

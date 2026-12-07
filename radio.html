@@ -16,7 +16,7 @@
     <meta name="twitter:title" content="Pirate Radio - Bootleg OS">
     <meta name="twitter:description" content="Pirate Radio — tune into internet radio stations from the Bootleg OS console.">
     <link rel="stylesheet" href="css/style.css?v=css-clean-1">
-    <link rel="stylesheet" href="css/radio.css?v=css-clean-1">
+    <link rel="stylesheet" href="css/radio.css?v=receiver-1">
   <link rel="stylesheet" href="css/app-layout.css?v=desktop-icons-1">
   </head>
   <body>
@@ -59,12 +59,12 @@
                         Radio</span>
           </div>
           <img class="radio-base" src="assets/radio/radio-base.png" alt="Pirate Radio">
-          <button class="dial volume-dial" title="Volume">
+          <button class="dial volume-dial" title="Turn radio on" aria-label="Turn radio on">
             <span class="dial-rotator">
               <img src="assets/radio/radio-volume.webp" alt="">
             </span>
           </button>
-          <button class="dial tuning-dial" title="Tune station">
+          <button class="dial tuning-dial" title="Next station" aria-label="Next station">
             <span class="dial-rotator">
               <img src="assets/radio/radio-tuning.webp" alt="">
             </span>
@@ -81,53 +81,78 @@
             <h1>Pirate Radio</h1>
             <span class="app-icon app-heading-icon" aria-hidden="true">♬</span>
           </div>
-          <p>The compact header radio and this full-size console share your station, track and listening position. If your browser pauses audio during a page change, tap Play to resume.</p>
+          <p>Three preset stations from the Internet Archive. Tune the receiver here and take the same station with you around Bootleg OS.</p>
         </div>
       </section>
-      <section class="radio-page card">
-        <div class="card-content">
-          <div class="boombox-stage">
-            <div class="boombox-screen">
-              <div class="boombox-screen-top">
-                <strong data-radio-frequency>89.5 FM</strong>
-                <span data-radio-status>STANDBY</span>
+      <section class="boot-window radio-receiver" data-receiver="standby" aria-labelledby="receiver-title">
+        <div class="window-bar">
+          <div class="lights" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span id="receiver-title">Receiver Control</span>
+        </div>
+        <div class="receiver-deck">
+          <div class="receiver-illustration">
+            <div class="boombox-stage" aria-hidden="true">
+              <div class="boombox-screen"><strong data-radio-frequency>89.5 FM</strong></div>
+              <img class="radio-boombox" src="assets/radio/pirate-radio-boombox.webp" alt="">
+            </div>
+          </div>
+          <div class="receiver-panel">
+            <div class="receiver-display">
+              <div class="receiver-band">
+                <span>FM RECEIVER</span>
+                <span class="receiver-led" aria-hidden="true"></span>
               </div>
-              <div class="boombox-station" data-radio-station>PIRATE RADIO</div>
-              <div class="boombox-track" data-radio-track>Loading archive transmission...</div>
-              <div class="boombox-bars" aria-hidden="true">
-                <i></i>
-                <i></i>
-                <i></i>
-                <i></i>
-                <i></i>
-                <i></i>
-                <i></i>
-                <i></i>
-                <i></i>
-                <i></i>
+              <div class="receiver-frequency">
+                <strong data-radio-frequency>89.5 FM</strong>
+                <span data-radio-status role="status">STANDBY</span>
+              </div>
+              <div class="receiver-station" data-radio-station>PIRATE RADIO</div>
+              <div class="receiver-track">
+                <span>TRACK</span>
+                <strong data-radio-track>Select a station</strong>
+                <small data-radio-artist></small>
               </div>
             </div>
-            <img class="radio-boombox" src="assets/radio/pirate-radio-boombox.webp" alt="Pirate Radio boombox">
-          </div>
-          <div class="radio-controls radio-controls-main">
-            <button class="btn" data-play-radio>Play</button>
-            <button class="btn" data-prev-track>Previous</button>
-            <button class="btn" data-next-track>Next</button>
-            <button class="btn" data-tune-next>Tune Station</button>
-            <button class="btn" data-volume-down>Vol -</button>
-            <button class="btn" data-volume-up>Vol +</button>
-            <span class="radio-volume-label">VOL <strong data-radio-volume>70%</strong>
-            </span>
+            <button class="btn receiver-power" type="button" data-play-radio>
+              <span aria-hidden="true">⏻</span>
+              <span data-radio-power-label>Power on</span>
+            </button>
+            <div class="receiver-controls">
+              <div class="receiver-control-group" role="group" aria-label="Station tuning">
+                <span aria-hidden="true">STATION</span>
+                <button type="button" data-tune-prev aria-label="Previous station">‹</button>
+                <button type="button" data-tune-next aria-label="Next station">›</button>
+              </div>
+              <div class="receiver-control-group" role="group" aria-label="Track selection">
+                <span aria-hidden="true">TRACK</span>
+                <button type="button" data-prev-track aria-label="Previous track">‹</button>
+                <button type="button" data-next-track aria-label="Next track">›</button>
+              </div>
+            </div>
+            <div class="receiver-mix">
+              <label class="receiver-volume">
+                <span>Volume</span>
+                <input type="range" data-radio-volume-input min="0" max="100" value="70">
+                <strong data-radio-volume>70%</strong>
+              </label>
+              <button class="receiver-effects" type="button" data-radio-effects aria-pressed="true">Effects on</button>
+            </div>
           </div>
         </div>
       </section>
-      <section class="station-list radio-stations" data-station-list>
-        <article class="card">
-          <div class="card-content">
-            <h3>Loading stations...</h3>
-            <p>If this remains, check the shared radio scripts.</p>
-          </div>
-        </article>
+      <section class="receiver-presets" aria-labelledby="receiver-presets-title">
+        <header class="receiver-presets-heading">
+          <span class="eyebrow">Station memory</span>
+          <h2 id="receiver-presets-title">Choose a preset</h2>
+          <p>Pick a station below, or use the receiver’s station arrows to step through the dial.</p>
+        </header>
+        <div class="station-list radio-stations" data-station-list>
+          <article class="card">
+            <div class="card-content">
+              <h3>Loading stations...</h3>
+            </div>
+          </article>
+        </div>
       </section>
       <section class="archive-credit card">
         <div class="card-content">
@@ -144,7 +169,7 @@
     </footer>
     <script src="js/gallery-data.js?v=boots-chat-3"></script>
     <script src="js/radio-data.js"></script>
-    <script src="js/radio-player.js"></script>
+    <script src="js/radio-player.js?v=receiver-1"></script>
     <script src="js/image-viewer.js?v=2" defer></script>
 <script src="js/app.js?v=image-viewer-2"></script>
   </body>
