@@ -27,3 +27,35 @@ assert.equal(audio.src,'https://archive.org/b.mp3');
 assert.equal(audio.currentTime,17);
 assert.equal(store.get('bootlegRadioWanted'),'1');
 console.log('Radio history: frozen watchdog ignored, no hidden-page advance, latest station and seek restored.');
+
+// A page that is still loading the track must not overwrite the saved seek.
+events.pagehide();
+store.set('bootlegRadioTime', '47');
+audio.currentTime = 0;
+events.pageshow({ persisted: true });
+audio.emit('timeupdate');
+assert.equal(store.get('bootlegRadioTime'), '47', 'An early timeupdate must not save zero');
+events.pagehide();
+assert.equal(store.get('bootlegRadioTime'), '47', 'Leaving before metadata must not save zero');
+
+// Back/Forward must finish the latest seek and resume recording progress.
+events.pageshow({ persisted: true });
+audio.emit('loadedmetadata');
+assert.equal(audio.currentTime, 47);
+audio.currentTime = 51;
+events.pagehide();
+assert.equal(store.get('bootlegRadioTime'), '51');
+
+// Deliberately changing stations cancels the pending seek for the old track.
+audio.currentTime = 0;
+events.pageshow({ persisted: true });
+click({ target: { closest: selector => (
+  selector === '[data-select-station]' ? { dataset: { selectStation: '0' } } : null
+) } });
+audio.emit('loadedmetadata');
+assert.equal(audio.src, 'https://archive.org/a.mp3');
+assert.equal(audio.currentTime, 0);
+assert.equal(store.get('bootlegRadioTime'), '0');
+events.pagehide();
+
+console.log('Radio history: pending seeks survive rapid exits, but explicit tuning clears them.');

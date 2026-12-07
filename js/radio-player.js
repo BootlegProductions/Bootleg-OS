@@ -49,6 +49,7 @@
 
   let loadTimer;
   let loadingId = 0;
+  let pendingRestore = null;
   let playRequest = 0;
   let effectContext;
   let noiseBuffer;
@@ -157,7 +158,9 @@
     loadTrack(true);
   }
   function savePosition() {
-    if (pageSuspended) return;
+    // Navigation can happen while the new audio element still reports zero.
+    // Keep the saved time until metadata lets us restore it.
+    if (pageSuspended || pendingRestore) return;
     localStorage.setItem("bootlegRadioStation", state.stationIndex);
     localStorage.setItem("bootlegRadioTrack", state.trackIndex);
     if (Number.isFinite(audio.currentTime)) localStorage.setItem("bootlegRadioTime", String(audio.currentTime));
@@ -167,22 +170,19 @@
     const track = currentTrack();
     if (!track) return;
     stopWatchdog();
-    const id = ++loadingId;
+    loadingId++;
     playRequest++;
     state.starting = false;
     state.needsGesture = false;
     if (!restore) localStorage.setItem("bootlegRadioTime", "0");
     const savedTime = restore ? Number(localStorage.getItem("bootlegRadioTime") || 0) : 0;
+    pendingRestore = Number.isFinite(savedTime) && savedTime > 0
+      ? { id: loadingId, time: savedTime }
+      : null;
     audio.pause();
     state.playing = false;
     audio.src = track.url;
     audio.load();
-    if (savedTime > 0) {
-      audio.addEventListener("loadedmetadata", function seek() {
-        if (id !== loadingId || pageSuspended) return;
-        if (savedTime < audio.duration - 1) audio.currentTime = savedTime;
-      }, { once: true });
-    }
 
     localStorage.setItem(
       "bootlegRadioStation",
@@ -522,6 +522,14 @@
       );
 
       loadTrack(true);
+    });
+
+    audio.addEventListener("loadedmetadata", () => {
+      if (pageSuspended || pendingRestore?.id !== loadingId) return;
+      if (pendingRestore.time < audio.duration - 1) {
+        audio.currentTime = pendingRestore.time;
+      }
+      pendingRestore = null;
     });
 
     audio.addEventListener("timeupdate", () => {
