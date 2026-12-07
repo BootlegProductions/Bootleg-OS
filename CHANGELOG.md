@@ -4,6 +4,11 @@ A quick, newest-first record of site updates. The [README](README.md) explains w
 
 ## 2026-12-07
 
+- **Navigation:** Added a keyboard skip link across the site, unburied About and contact links, and distinguished YouTube Downloader from the Video Compressor without moving either app.
+- **Gallery:** Added three direct artwork previews when JavaScript is off and used a featured illustration for the share preview.
+- **Bootleg.log:** Added sharing metadata to the index, and gave the personal-web essay a real portfolio then-and-now image, publication dates and links to the projects as they appear in the story.
+- **Missing pages:** Added a themed 404 screen with working links back to the main folders.
+
 - **Pirate Radio:** Preserved the current track position when moving between pages before the audio finishes loading.
 - **Pirate Radio:** Rebuilt the full-size receiver with clearer power, track, station and volume controls. Added optional power clicks and tuning static, and fixed shared controls during startup and resume.
 - **Homepage:** Replaced the showcase with the new Bootleg OS welcome animation and matching poster; it stays muted and respects reduced motion. The original showcase remains in the Gallery Archive.

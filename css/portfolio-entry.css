@@ -49,6 +49,16 @@
     display: none;
 }
 
+.home-intro-copy p a {
+    color: var(--cyan);
+    text-underline-offset: .2em;
+}
+
+.home-intro-copy p a:hover,
+.home-intro-copy p a:focus-visible {
+    color: #fff;
+}
+
 .welcome-actions {
     display: flex;
     flex-wrap: wrap;

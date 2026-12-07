@@ -102,11 +102,11 @@ window.BOOTLEG_BLOG_POSTS = [
   {
     "title": "Why personal websites still matter",
     "date": "2026-08-30",
-    "updated": "2026-10-20",
+    "updated": "2026-12-07",
     "category": "Technology",
     "excerpt": "Nearly ten years of learning, from spare computer parts and early HTML to a place where the work can keep growing.",
     "href": "blog-pages/technology.html",
-    "image": "assets/gallery/Website Mock-ups/N-Crypt - Website.png",
+    "image": "assets/blog/photos/personal-web-then-and-now.jpg",
     "icon": "LOG"
   },
   {

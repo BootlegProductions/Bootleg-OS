@@ -14,7 +14,8 @@ python -m http.server 8000
 
 Open `http://localhost:8000/`. Keep `.nojekyll` at the root. The HTML, CSS, JavaScript and checked-in bundles can be published as-is; no site-wide build step is needed.
 
-- `index.html` is the homepage; `applications.html` lists the apps.
+- `index.html` is the homepage; `applications.html` lists the apps. Keep the skip link and focusable `main-content` target together when copying a site page.
+- `404.html` uses project-root links so recovery works even from a missing nested page.
 - `project-pages/` contains case studies. For new blog posts, use the [article template and publishing guide](blog-pages/README.md).
 - `css/style.css` holds shared styles. App and article styles live in their own stylesheets under `css/`.
 - `js/boots.js`, `js/boots-state.js` and `js/boots-frames.js` handle the site helper.

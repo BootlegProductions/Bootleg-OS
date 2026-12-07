@@ -8,7 +8,8 @@ BASE = 'https://bootlegproductions.github.io/Bootleg-OS/'
 
 paths = sorted(
     (p for p in ROOT.rglob('*.html')
-     if '.git' not in p.parts and p.relative_to(ROOT).as_posix() != 'blog-pages/TEMPLATE.html'),
+     if '.git' not in p.parts
+     and p.relative_to(ROOT).as_posix() not in {'404.html', 'blog-pages/TEMPLATE.html'}),
     key=lambda p: (p.relative_to(ROOT).as_posix() != 'index.html', p.relative_to(ROOT).as_posix())
 )
 urls = []
