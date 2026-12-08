@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="6" viewBox="0 0 48 6" shape-rendering="crispEdges">
+    <title>Boots’s hands</title>
+    <g id="grip">
+        <path fill="#2b2330" d="M6 0h4v1h2v1h1v3h-1v1H6V5H5V2h1z"/>
+        <path fill="#c77a65" d="M6 2h1V1h3v1h2v3H6z"/>
+        <path fill="#f6bb98" d="M7 2h4v2h-1v1H7z"/>
+        <path fill="#ffdab2" d="M7 2h2v1H7z"/>
+    </g>
+    <use href="#grip" transform="translate(48 0) scale(-1 1)"/>
+</svg>

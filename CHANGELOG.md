@@ -4,6 +4,8 @@ A quick, newest-first record of site updates. The [README](README.md) explains w
 
 ## 2026-12-08
 
+- **Boots:** Swipe the helper down or use the arrow to tuck her away. Her head and hands stay visible; tap or swipe up to bring her back. Your choice carries between pages.
+
 - **Pixel Studio:** Select and move part of a frame, or nudge it one pixel at a time. Download the current frame as PNG, all frames as a numbered PNG ZIP, or the existing animated GIF.
 
 ## 2026-12-07

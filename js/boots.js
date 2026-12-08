@@ -2,6 +2,7 @@
 (async () => {
  const entry=document.currentScript.src,base=new URL('../',entry),page=location.pathname;
  const [{createBootsAnimator},{findPlace,timeAnswer,weatherAnswer,WEATHER_PLACE_KEY},{createDialogue}]=await Promise.all([import(new URL('boots-state.js?v=boots-chat-3',entry)),import(new URL('boots-live.js',entry)),import(new URL('boots-dialogue.js?v=boots-chat-3',entry))]);
+ const { installBootsPeek } = await import(new URL('boots-peek.js?v=1',entry));
  const dialogue=createDialogue();let activeGuide=null,guideStep=0;
  function toolHelp(guide,advance=false){
   const steps=guide[2].match(/[^.!?]+(?:[.!?]+|$)/g)||[guide[2]];
@@ -24,7 +25,41 @@
  ];
  const current=guides.find(g=>page.includes(g[0])||(g[0]==='pipboy'&&page.includes('raspberry-pi')));
  const shell=document.createElement('aside');shell.className='boots-helper';shell.setAttribute('aria-label','Boots site helper');
- shell.innerHTML=`<section class="boots-window" id="boots-window" hidden aria-label="Chat with Boots"><header><strong>BOOTS // SITE GUIDE</strong><button type="button" class="boots-close" aria-label="Close Boots">×</button></header><p class="boots-disclosure">A local guide to Bootleg OS. Site guide · live weather uses Open-Meteo.</p><div class="boots-log" role="log" aria-live="polite"></div><div class="boots-suggestions"></div><form class="boots-form"><label class="boots-input-label" for="boots-question">Ask Boots about the site</label><input id="boots-question" maxlength="300" autocomplete="off" placeholder="How do I remove a background?"><button type="submit">Ask</button></form></section><button class="boots-toggle" type="button" aria-controls="boots-window" aria-expanded="false"><span class="boots-avatar" aria-hidden="true"><canvas width="216" height="216" class="boots-sprite-canvas"></canvas></span><span>Ask Boots</span></button>`;
+ shell.innerHTML = `
+  <section class="boots-window" id="boots-window" hidden aria-label="Chat with Boots">
+   <header>
+    <strong>BOOTS // SITE GUIDE</strong>
+    <button type="button" class="boots-close" aria-label="Close Boots">×</button>
+   </header>
+   <p class="boots-disclosure">A local guide to Bootleg OS. Site guide · live weather uses Open-Meteo.</p>
+   <div class="boots-log" role="log" aria-live="polite"></div>
+   <div class="boots-suggestions"></div>
+   <form class="boots-form">
+    <label class="boots-input-label" for="boots-question">Ask Boots about the site</label>
+    <input id="boots-question" maxlength="300" autocomplete="off" placeholder="How do I remove a background?">
+    <button type="submit">Ask</button>
+   </form>
+  </section>
+  <div class="boots-launcher">
+   <button class="boots-toggle" type="button" aria-controls="boots-window" aria-expanded="false">
+    <span class="boots-avatar" aria-hidden="true">
+     <canvas width="216" height="216" class="boots-sprite-canvas"></canvas>
+    </span>
+    <span>Ask Boots</span>
+   </button>
+   <button class="boots-tuck" type="button" aria-label="Tuck Boots away" title="Tuck Boots away">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+     <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+   </button>
+  </div>
+  <button class="boots-peek" type="button" aria-label="Bring Boots back" title="Bring Boots back" hidden>
+   <span class="boots-peek-head" aria-hidden="true">
+    <img src="${new URL('assets/brand/boots/idle.png', base)}" alt="">
+   </span>
+   <img class="boots-peek-hands" src="${new URL('assets/brand/boots/peek-hands.svg', base)}" alt="">
+  </button>
+ `;
  document.body.append(shell);const toggle=shell.querySelector('.boots-toggle'),win=shell.querySelector('.boots-window'),log=shell.querySelector('.boots-log'),input=shell.querySelector('input'),sprite=shell.querySelector('.boots-sprite-canvas');
  const animator=createBootsAnimator({sprite,base,reducedMotion:window.matchMedia('(prefers-reduced-motion: reduce)').matches});
  function draw(emote='happy'){
@@ -58,7 +93,25 @@
   let previous=status.textContent;
   new MutationObserver(()=>{const text=status.textContent;if(text===previous)return;previous=text;if(/^(Cutout ready\.|Exported |Ready\. Your file)/.test(text))animator.celebrate();}).observe(status,{childList:true,characterData:true,subtree:true});
  }
- toggle.onclick=()=>open(win.hidden,true);shell.querySelector('.boots-close').onclick=()=>{open(false);toggle.focus()};shell.addEventListener('keydown',e=>{if(e.key==='Escape'){open(false);toggle.focus()}});
+ const peek = installBootsPeek({
+  shell,
+  onToggle: () => open(win.hidden,true),
+  onTuck: () => open(false),
+  onReveal: () => animator.celebrate()
+ });
+ toggle.addEventListener('click', event => {
+  if (!peek.isSwipeClick(event)) open(win.hidden,true);
+ });
+ shell.querySelector('.boots-close').addEventListener('click', () => {
+  open(false);
+  toggle.focus();
+ });
+ shell.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !win.hidden) {
+   open(false);
+   toggle.focus();
+  }
+ });
  let pendingWeather=false,queue=Promise.resolve();
  function setSuggestions(labels){const box=shell.querySelector('.boots-suggestions');box.replaceChildren();for(const label of labels){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>submitQuestion(label);box.append(b)}}
  function rememberedPlace(){try{const p=JSON.parse(localStorage.getItem(WEATHER_PLACE_KEY));return p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)?p:null}catch{return null}}

@@ -104,8 +104,13 @@ initGallery();
 {
     const entry = document.currentScript;
     if (entry) {
+        const style = document.createElement('link');
+        style.rel = 'stylesheet';
+        style.href = new URL('../css/boots-peek.css?v=1', entry.src).href;
+        document.head.append(style);
+
         const helper = document.createElement('script');
-        helper.src = new URL('boots.js?v=compressor-1', entry.src).href;
+        helper.src = new URL('boots.js?v=peek-1', entry.src).href;
         helper.defer = true;
         document.body.append(helper);
     }
