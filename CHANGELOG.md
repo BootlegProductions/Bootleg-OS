@@ -2,6 +2,10 @@
 
 A quick, newest-first record of site updates. The [README](README.md) explains what Bootleg OS is and how to maintain it.
 
+## 2026-12-08
+
+- **Pixel Studio:** Select and move part of a frame, or nudge it one pixel at a time. Download the current frame as PNG, all frames as a numbered PNG ZIP, or the existing animated GIF.
+
 ## 2026-12-07
 
 - **Navigation:** Added a keyboard skip link across the site, unburied About and contact links, and distinguished YouTube Downloader from the Video Compressor without moving either app.

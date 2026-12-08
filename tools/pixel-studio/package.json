@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "node build.mjs",
-    "test": "node ../../tests/pixel-import.test.mjs"
+    "test": "node --test ../../tests/pixel-import.test.mjs ../../tests/pixel-selection.test.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

@@ -1,13 +1,20 @@
-// Bootleg OS Pixel Studio. The editable source is here; the small GIF encoder is bundled for browsers.
+// Bootleg OS Pixel Studio. Edit this source, then rebuild the browser bundle.
 import { GIFEncoder } from 'gifenc';
+import { zipSync } from 'fflate';
 import { pixelBrushBounds } from './brush-geometry.js';
 import { readImportGroups, decodeGroup } from './pixel-import.js';
+import { selectionBounds, selectionContains, moveSelection } from './pixel-selection.js';
 (() => {
   const $=id=>document.getElementById(id), canvas=$('pixel-canvas');
   if(!canvas)return;
   const ctx=canvas.getContext('2d');
   let size=32, height=32, frames=[], current=0, layer=0, tool='pencil', grid=true, playing=null, drawing=false;
   let history=[], colour=0xff0000ff;
+  let selection = null;
+  let selectionGesture = null;
+  let activePointer = null;
+  const selectionControls = $('pixel-selection-controls');
+  const nudgeButtons = [...document.querySelectorAll('[data-pixel-nudge]')];
   const shell=$('pixel-canvas-shell'), brushPreview=document.createElement('div');
   brushPreview.className='pixel-brush-preview';brushPreview.hidden=true;
   brushPreview.setAttribute('aria-hidden','true');shell.append(brushPreview);
@@ -66,7 +73,7 @@ import { readImportGroups, decodeGroup } from './pixel-import.js';
     if(!option){option=document.createElement('option');option.value='imported';option.textContent=`Imported ${w} × ${h}`;$('pixel-size').append(option);}
     $('pixel-size').value=option.value;
   }
-  function init(n=32,h=n){stop();setDimensions(n,h);frames=[{duration:125,layers:[freshLayer()]}];current=0;layer=0;history=[];update();}
+  function init(n=32,h=n){stop();setDimensions(n,h);frames=[{duration:125,layers:[freshLayer()]}];current=0;layer=0;history=[];selection=null;update();}
   function rgba(n){return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255];}
   function composite(frame){
     const out=new Uint32Array(size*height);
@@ -81,23 +88,33 @@ import { readImportGroups, decodeGroup } from './pixel-import.js';
   function draw(){
     const cell=canvas.width/size;ctx.clearRect(0,0,canvas.width,canvas.height);const bg=backgroundColour();$('pixel-canvas-shell').style.backgroundColor=bg||'#cbd3e0';if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);}
     if($('pixel-onion').checked && current>0 && !playing){const back=composite(frames[current-1]);for(let i=0;i<back.length;i++)if(back[i]&255){const c=rgba(back[i]);ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.22)`;ctx.fillRect(i%size*cell,Math.floor(i/size)*cell,cell,cell);}}
-    const data=composite(frames[current]);for(let i=0;i<data.length;i++)if(data[i]&255){const c=rgba(data[i]);ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${c[3]/255})`;ctx.fillRect(i%size*cell,Math.floor(i/size)*cell,cell,cell);}
+    const frame = frames[current];
+    const preview = selectionGesture?.preview;
+    const displayedFrame = preview ? {
+      ...frame,
+      layers: frame.layers.map((item, index) => index === layer ? {
+        ...item,
+        pixels: preview.pixels,
+      } : item),
+    } : frame;
+    const data=composite(displayedFrame);for(let i=0;i<data.length;i++)if(data[i]&255){const c=rgba(data[i]);ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${c[3]/255})`;ctx.fillRect(i%size*cell,Math.floor(i/size)*cell,cell,cell);}
     if(grid && !playing){ctx.beginPath();for(let i=0;i<=Math.max(size,height);i++){const p=i*cell+.5;if(i<=size){ctx.moveTo(p,0);ctx.lineTo(p,canvas.height);}if(i<=height){ctx.moveTo(0,p);ctx.lineTo(canvas.width,p);}}ctx.strokeStyle=`rgba(0,0,0,${+$('pixel-grid-opacity').value/100})`;ctx.lineWidth=1;ctx.stroke();}
+    drawSelection(cell);
     updateBrushPreview();
     $('pixel-info').textContent=`${size} × ${height} · frame ${current+1}/${frames.length} · ${frames[current].layers[layer].name}`;
   }
   function renderLists(){
     $('pixel-layers').replaceChildren();frames[current].layers.forEach((item,i)=>{
       const row=document.createElement('div');row.className='pixel-list-row'+(i===layer?' is-active':'');
-      const select=document.createElement('button');select.type='button';select.textContent=item.name;select.addEventListener('click',()=>{layer=i;update();});
+      const select=document.createElement('button');select.type='button';select.textContent=item.name;select.addEventListener('click',()=>{if (layer !== i) selection = null; layer=i;update();});
       const visible=document.createElement('button');visible.type='button';visible.textContent=item.visible?'◉':'○';visible.title=item.visible?'Hide layer':'Show layer';visible.setAttribute('aria-label',visible.title);visible.addEventListener('click',()=>{item.visible=!item.visible;update();});
       row.append(select,visible);$('pixel-layers').append(row);
     });
-    $('pixel-frames').replaceChildren();frames.forEach((frame,i)=>{const b=document.createElement('button');b.type='button';b.className=i===current?'is-active':'';const thumb=document.createElement('canvas');thumb.width=size;thumb.height=height;thumb.getContext('2d').putImageData(new ImageData(pixelsToRGBA(composite(frame)),size,height),0,0);const number=document.createElement('span');number.textContent=String(i+1).padStart(2,'0');b.append(thumb,number);b.setAttribute('aria-label',`Frame ${i+1}, ${Math.round(frame.duration||125)} milliseconds`);b.addEventListener('click',()=>{stop();current=i;layer=Math.min(layer,frames[i].layers.length-1);update();});$('pixel-frames').append(b);});
+    $('pixel-frames').replaceChildren();frames.forEach((frame,i)=>{const b=document.createElement('button');b.type='button';b.className=i===current?'is-active':'';const thumb=document.createElement('canvas');thumb.width=size;thumb.height=height;thumb.getContext('2d').putImageData(new ImageData(pixelsToRGBA(composite(frame)),size,height),0,0);const number=document.createElement('span');number.textContent=String(i+1).padStart(2,'0');b.append(thumb,number);b.setAttribute('aria-label',`Frame ${i+1}, ${Math.round(frame.duration||125)} milliseconds`);b.addEventListener('click',()=>{stop();if (current !== i) selection = null;current=i;layer=Math.min(layer,frames[i].layers.length-1);update();});$('pixel-frames').append(b);});
     $('pixel-undo').disabled=!history.length;
   }
-  function update(){renderLists();draw();}
-  function checkpoint(){history.push({frame:current,data:copyFrame(frames[current])});if(history.length>25)history.shift();$('pixel-undo').disabled=false;}
+  function update(){renderLists();updateSelectionControls();draw();}
+  function checkpoint(){history.push({frame:current,data:copyFrame(frames[current]),selection});if(history.length>25)history.shift();$('pixel-undo').disabled=false;}
   function point(e){const rect=canvas.getBoundingClientRect();return {x:Math.min(size-1,Math.max(0,Math.floor((e.clientX-rect.left)/rect.width*size))),y:Math.min(height-1,Math.max(0,Math.floor((e.clientY-rect.top)/rect.height*height)))};}
   function paint(x,y){
     const arr=frames[current].layers[layer].pixels,bounds=pixelBrushBounds(x,y,size,+$('pixel-brush').value,height);
@@ -107,11 +124,166 @@ import { readImportGroups, decodeGroup } from './pixel-import.js';
   function line(a,b){const steps=Math.max(Math.abs(b.x-a.x),Math.abs(b.y-a.y),1);for(let i=0;i<=steps;i++)paint(Math.round(a.x+(b.x-a.x)*i/steps),Math.round(a.y+(b.y-a.y)*i/steps));}
   function flood(x,y){const arr=frames[current].layers[layer].pixels,old=arr[y*size+x],value=colour;if(old===value)return;checkpoint();const stack=[y*size+x];while(stack.length){const i=stack.pop();if(arr[i]!==old)continue;arr[i]=value;const px=i%size,py=Math.floor(i/size);if(px>0)stack.push(i-1);if(px<size-1)stack.push(i+1);if(py>0)stack.push(i-size);if(py<height-1)stack.push(i+size);}draw();}
   function pick(x,y){const val=composite(frames[current])[y*size+x];if(!(val&255))return;setColour('#'+(val>>>8).toString(16).padStart(6,'0'));}
+  function drawSelection(cell) {
+    const bounds = selectionGesture?.preview?.bounds || selection;
+    if (!bounds || tool !== 'select' || playing) return;
+    const x = bounds.left * cell + 0.5;
+    const y = bounds.top * cell + 0.5;
+    const w = Math.min(canvas.width - 1, bounds.right * cell) - x;
+    const h = Math.min(canvas.height - 1, bounds.bottom * cell) - y;
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#101629';
+    ctx.strokeRect(x, y, w, h);
+    ctx.strokeStyle = '#fff';
+    ctx.setLineDash([4, 3]);
+    ctx.strokeRect(x, y, w, h);
+    ctx.restore();
+  }
+
+  function updateSelectionControls() {
+    const active = tool === 'select';
+    const enabled = active && Boolean(selection) && !playing;
+    selectionControls.hidden = !active;
+    nudgeButtons.forEach(button => { button.disabled = !enabled; });
+    $('pixel-clear-selection').disabled = !enabled;
+  }
+
+  function clearSelection() {
+    selection = null;
+    canvas.dataset.moving = 'false';
+    updateSelectionControls();
+    draw();
+  }
+
+  function finishMove(result) {
+    if (!result) return;
+    if (result.hasPixels) {
+      checkpoint();
+      frames[current].layers[layer].pixels = result.pixels;
+    }
+    selection = result.bounds;
+  }
+
+  function nudge(dx, dy) {
+    if (!selection || selectionGesture || playing || tool !== 'select') return;
+    const pixels = frames[current].layers[layer].pixels;
+    finishMove(moveSelection(pixels, size, height, selection, dx, dy));
+    update();
+  }
+
+  function updateSelectionGesture(p) {
+    const gesture = selectionGesture;
+    if (gesture.last?.x === p.x && gesture.last?.y === p.y) return;
+    gesture.last = p;
+    if (gesture.moving) {
+      const pixels = frames[current].layers[layer].pixels;
+      gesture.preview = moveSelection(pixels, size, height, selection,
+        p.x - gesture.start.x, p.y - gesture.start.y);
+    } else {
+      selection = selectionBounds(gesture.start, p);
+    }
+    draw();
+  }
+
   let previous;
-  canvas.addEventListener('pointerdown',e=>{if(playing)return;e.preventDefault();const p=point(e);if(tool==='picker'){pick(p.x,p.y);return;}if(tool==='fill'){flood(p.x,p.y);return;}checkpoint();drawing=true;previous=p;canvas.setPointerCapture(e.pointerId);paint(p.x,p.y);});
-  canvas.addEventListener('pointermove',e=>{updateBrushPreview(e);if(!drawing)return;const p=point(e);line(previous,p);previous=p;});
-  canvas.addEventListener('pointerup',()=>drawing=false);canvas.addEventListener('pointercancel',()=>drawing=false);
-  document.querySelectorAll('[data-pixel-tool]').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.pixelTool;updateBrushPreview();document.querySelectorAll('[data-pixel-tool]').forEach(x=>x.classList.toggle('is-active',x===b));}));
+  canvas.addEventListener('pointerdown', event => {
+    if (playing || activePointer !== null || event.button !== 0) return;
+    event.preventDefault();
+    canvas.focus({preventScroll: true});
+    const p = point(event);
+    if (tool === 'picker') {
+      pick(p.x, p.y);
+      return;
+    }
+    if (tool === 'fill') {
+      flood(p.x, p.y);
+      renderLists();
+      return;
+    }
+    activePointer = event.pointerId;
+    canvas.setPointerCapture(activePointer);
+    if (tool === 'select') {
+      const moving = selection && selectionContains(selection, p);
+      selectionGesture = {start: p, moving, former: selection};
+      updateSelectionGesture(p);
+      return;
+    }
+    checkpoint();
+    drawing = true;
+    previous = p;
+    paint(p.x, p.y);
+  });
+
+  canvas.addEventListener('pointermove', event => {
+    updateBrushPreview(event);
+    const p = point(event);
+    canvas.dataset.moving = String(Boolean(selection && selectionContains(selection, p)));
+    if (activePointer !== event.pointerId) return;
+    if (selectionGesture) {
+      updateSelectionGesture(p);
+    } else if (drawing) {
+      line(previous, p);
+      previous = p;
+    }
+  });
+
+  function finishPointer(event, cancelled = false) {
+    if (activePointer !== event.pointerId) return;
+    if (selectionGesture) {
+      if (cancelled) {
+        selection = selectionGesture.former;
+      } else {
+        updateSelectionGesture(point(event));
+        finishMove(selectionGesture.preview);
+      }
+      selectionGesture = null;
+    }
+    activePointer = null;
+    drawing = false;
+    update();
+  }
+
+  canvas.addEventListener('pointerup', event => finishPointer(event));
+  canvas.addEventListener('pointercancel', event => finishPointer(event, true));
+  canvas.addEventListener('lostpointercapture', event => finishPointer(event, true));
+
+  function selectTool(nextTool) {
+    tool = nextTool;
+    canvas.dataset.tool = tool;
+    if (tool === 'select' && shell.dataset.pan === 'true') $('pixel-pan').click();
+    document.querySelectorAll('[data-pixel-tool]').forEach(button => {
+      const active = button.dataset.pixelTool === tool;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    updateSelectionControls();
+    draw();
+  }
+
+  document.querySelectorAll('[data-pixel-tool]').forEach(button => {
+    button.addEventListener('click', () => selectTool(button.dataset.pixelTool));
+  });
+  nudgeButtons.forEach(button => {
+    button.addEventListener('click', () => nudge(...button.dataset.pixelNudge.split(',').map(Number)));
+  });
+  $('pixel-clear-selection').addEventListener('click', clearSelection);
+  const arrowDeltas = {
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0],
+    ArrowUp: [0, -1],
+    ArrowDown: [0, 1],
+  };
+  canvas.addEventListener('keydown', event => {
+    if (tool !== 'select' || !selection || playing || selectionGesture) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      clearSelection();
+    } else if (Object.prototype.hasOwnProperty.call(arrowDeltas, event.key)) {
+      event.preventDefault();
+      nudge(...arrowDeltas[event.key]);
+    }
+  });
   renderPalette();setColour('#ff0000');
   $('pixel-palette-set').addEventListener('change',renderPalette);
   $('pixel-colour').addEventListener('input',e=>setColour(e.target.value));
@@ -124,24 +296,78 @@ import { readImportGroups, decodeGroup } from './pixel-import.js';
   $('pixel-fps').addEventListener('input',e=>{$('pixel-fps-value').value=e.target.value;frames.forEach(f=>f.duration=1000/(+e.target.value));if(playing){stop();play();}});
   $('pixel-onion').addEventListener('change',draw);
   $('pixel-grid').addEventListener('click',()=>{grid=!grid;$('pixel-grid').textContent=grid?'Hide grid':'Show grid';$('pixel-grid').setAttribute('aria-pressed',String(grid));draw();});
-  $('pixel-undo').addEventListener('click',()=>{const last=history.pop();if(!last)return;current=last.frame;frames[current]=last.data;layer=Math.min(layer,frames[current].layers.length-1);update();});
+  $('pixel-undo').addEventListener('click',()=>{const last=history.pop();if(!last)return;stop();current=last.frame;frames[current]=last.data;selection=last.selection;layer=Math.min(layer,frames[current].layers.length-1);update();});
   $('pixel-new').addEventListener('click',()=>{if(frames.some(f=>f.layers.some(l=>l.pixels.some(Boolean))) && !confirm('Start a new blank canvas? Your current drawing will be cleared.'))return;init(Number.isFinite(+$('pixel-size').value)?+$('pixel-size').value:size,Number.isFinite(+$('pixel-size').value)?+$('pixel-size').value:height);});
   $('pixel-size').addEventListener('change',()=>{$('pixel-status').textContent='Press New blank canvas to apply this size.';});
-  $('pixel-add-layer').addEventListener('click',()=>{const name=`Layer ${frames[current].layers.length+1}`;frames.forEach(f=>f.layers.push(freshLayer(name)));layer=frames[current].layers.length-1;update();});
-  $('pixel-add-frame').addEventListener('click',()=>{stop();history=[];frames.splice(current+1,0,freshFrame());current++;update();});
+  $('pixel-add-layer').addEventListener('click',()=>{const name=`Layer ${frames[current].layers.length+1}`;frames.forEach(f=>f.layers.push(freshLayer(name)));layer=frames[current].layers.length-1;selection=null;update();});
+  $('pixel-add-frame').addEventListener('click',()=>{stop();history=[];frames.splice(current+1,0,freshFrame());current++;selection=null;update();});
   $('pixel-duplicate-frame').addEventListener('click',()=>{stop();history=[];frames.splice(current+1,0,copyFrame(frames[current]));current++;update();});
-  $('pixel-delete-frame').addEventListener('click',()=>{if(frames.length===1)return;stop();history=[];frames.splice(current,1);current=Math.min(current,frames.length-1);layer=Math.min(layer,frames[current].layers.length-1);update();});
-  function stop(){if(playing){clearTimeout(playing);playing=null;$('pixel-play').textContent='Play';}if(frames.length)draw();}
+  $('pixel-delete-frame').addEventListener('click',()=>{if(frames.length===1)return;stop();history=[];frames.splice(current,1);selection=null;current=Math.min(current,frames.length-1);layer=Math.min(layer,frames[current].layers.length-1);update();});
+  function stop(){if(playing){clearTimeout(playing);playing=null;$('pixel-play').textContent='Play';}if(frames.length){updateSelectionControls();draw();}}
   function play(){
     if(frames.length<2){$('pixel-status').textContent='Add another frame to preview an animation.';return;}
     function advance(){current=(current+1)%frames.length;draw();highlightFrame();playing=setTimeout(advance,frames[current].duration||125);}
-    playing=setTimeout(advance,frames[current].duration||125);$('pixel-play').textContent='Stop';draw();
+    selection = null;
+    playing=setTimeout(advance,frames[current].duration||125);$('pixel-play').textContent='Stop';
+    updateSelectionControls();
+    draw();
   }
   function highlightFrame(){[...$('pixel-frames').children].forEach((b,i)=>b.classList.toggle('is-active',i===current));}
   $('pixel-play').addEventListener('click',()=>playing?stop():play());
   function pixelsToRGBA(pixels){const out=new Uint8ClampedArray(size*height*4);for(let i=0;i<pixels.length;i++){const c=rgba(pixels[i]);out.set(c,i*4);}return out;}
   function save(blob,filename){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}
-  $('pixel-download-png').addEventListener('click',()=>{const temp=document.createElement('canvas');temp.width=size;temp.height=height;temp.getContext('2d').putImageData(new ImageData(pixelsToRGBA(exportComposite(frames[current])),size,height),0,0);temp.toBlob(blob=>save(blob,'bootleg-pixel-art.png'),'image/png');});
+  function frameFilename(index) {
+    return `frame-${String(index + 1).padStart(4, '0')}.png`;
+  }
+
+  function framePng(frame) {
+    // Snapshot artwork and settings before the browser encodes the PNG.
+    const output = document.createElement('canvas');
+    output.width = size;
+    output.height = height;
+    output.getContext('2d').putImageData(
+      new ImageData(pixelsToRGBA(exportComposite(frame)), size, height), 0, 0,
+    );
+    return new Promise((resolve, reject) => {
+      output.toBlob(blob => {
+        if (blob) resolve(blob);
+        else reject(new Error('The browser could not encode this frame.'));
+      }, 'image/png');
+    });
+  }
+
+  const status = $('pixel-status');
+  $('pixel-download-png').addEventListener('click', async () => {
+    const index = current;
+    try {
+      save(await framePng(frames[index]), frameFilename(index));
+      status.textContent = `Exported frame ${index + 1} as PNG.`;
+    } catch (error) {
+      status.textContent = `PNG export failed: ${error.message}`;
+    }
+  });
+
+  const zipButton = $('pixel-download-zip');
+  zipButton.addEventListener('click', async () => {
+    zipButton.disabled = true;
+    const count = frames.length;
+    status.textContent = `Packing ${count} frame${count === 1 ? '' : 's'}…`;
+    try {
+      const files = await Promise.all(frames.map(async (frame, index) => {
+        const blob = await framePng(frame);
+        return [`frames/${frameFilename(index)}`, new Uint8Array(await blob.arrayBuffer())];
+      }));
+      // PNGs are already compressed. A stored ZIP is faster and stays local.
+      const archive = zipSync(Object.fromEntries(files), {level: 0});
+      save(new Blob([archive], {type: 'application/zip'}), 'bootleg-pixel-frames.zip');
+      status.textContent = `Exported ${count} numbered PNG frame${count === 1 ? '' : 's'} as ZIP.`;
+    } catch (error) {
+      status.textContent = `ZIP export failed: ${error.message}`;
+    } finally {
+      zipButton.disabled = false;
+    }
+  });
+
   $('pixel-download-gif').addEventListener('click',()=>{
     const colors=new Map(), palette=[[0,0,0]];
     for(const frame of frames)for(const c of exportComposite(frame)){if(!(c&255))continue;const rgb=c>>>8;if(!colors.has(rgb)&&palette.length<256){colors.set(rgb,palette.length);palette.push([(rgb>>16)&255,(rgb>>8)&255,rgb&255]);}}
@@ -158,7 +384,7 @@ import { readImportGroups, decodeGroup } from './pixel-import.js';
     try{
       const result=await decodeGroup(group);stop();setDimensions(result.width,result.height);
       frames=result.frames.map(f=>({duration:f.duration,layers:[{name:'Imported artwork',visible:true,pixels:f.pixels}]}));
-      current=0;layer=0;history=[];$('pixel-background').value='transparent';$('pixel-background-colour').hidden=true;
+      current=0;layer=0;history=[];selection=null;$('pixel-background').value='transparent';$('pixel-background-colour').hidden=true;
       const fps=Math.min(60,Math.max(1,Math.round(1000/frames[0].duration)));
       $('pixel-fps').value=fps;$('pixel-fps-value').value=fps;update();
       $('pixel-status').textContent=`Imported ${frames.length} frame${frames.length===1?'':'s'} at ${size} × ${height}, keeping original pixels and transparency.`;
@@ -187,5 +413,6 @@ import { readImportGroups, decodeGroup } from './pixel-import.js';
     canvas.style.maxWidth=+e.target.value<=100?'100%':'none';updateBrushPreview();
   });
   init();
+  selectTool(tool);
 })();
 

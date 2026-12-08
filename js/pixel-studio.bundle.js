@@ -29,9 +29,9 @@
     mod
   ));
 
-  // pixel-build/node_modules/gifenc/dist/gifenc.js
+  // node_modules/gifenc/dist/gifenc.js
   var require_gifenc = __commonJS({
-    "pixel-build/node_modules/gifenc/dist/gifenc.js"(exports) {
+    "node_modules/gifenc/dist/gifenc.js"(exports) {
       var __defProp2 = Object.defineProperty;
       var __markAsModule = (target) => __defProp2(target, "__esModule", { value: true });
       var __export = (target, all) => {
@@ -841,9 +841,9 @@
     }
   });
 
-  // pixel-build/node_modules/js-binary-schema-parser/lib/index.js
+  // node_modules/js-binary-schema-parser/lib/index.js
   var require_lib = __commonJS({
-    "pixel-build/node_modules/js-binary-schema-parser/lib/index.js"(exports) {
+    "node_modules/js-binary-schema-parser/lib/index.js"(exports) {
       "use strict";
       Object.defineProperty(exports, "__esModule", {
         value: true
@@ -898,9 +898,9 @@
     }
   });
 
-  // pixel-build/node_modules/js-binary-schema-parser/lib/parsers/uint8.js
+  // node_modules/js-binary-schema-parser/lib/parsers/uint8.js
   var require_uint8 = __commonJS({
-    "pixel-build/node_modules/js-binary-schema-parser/lib/parsers/uint8.js"(exports) {
+    "node_modules/js-binary-schema-parser/lib/parsers/uint8.js"(exports) {
       "use strict";
       Object.defineProperty(exports, "__esModule", {
         value: true
@@ -994,9 +994,9 @@
     }
   });
 
-  // pixel-build/node_modules/js-binary-schema-parser/lib/schemas/gif.js
+  // node_modules/js-binary-schema-parser/lib/schemas/gif.js
   var require_gif = __commonJS({
-    "pixel-build/node_modules/js-binary-schema-parser/lib/schemas/gif.js"(exports) {
+    "node_modules/js-binary-schema-parser/lib/schemas/gif.js"(exports) {
       "use strict";
       Object.defineProperty(exports, "__esModule", {
         value: true
@@ -1202,9 +1202,9 @@
     }
   });
 
-  // pixel-build/node_modules/gifuct-js/lib/deinterlace.js
+  // node_modules/gifuct-js/lib/deinterlace.js
   var require_deinterlace = __commonJS({
-    "pixel-build/node_modules/gifuct-js/lib/deinterlace.js"(exports) {
+    "node_modules/gifuct-js/lib/deinterlace.js"(exports) {
       "use strict";
       Object.defineProperty(exports, "__esModule", {
         value: true
@@ -1232,9 +1232,9 @@
     }
   });
 
-  // pixel-build/node_modules/gifuct-js/lib/lzw.js
+  // node_modules/gifuct-js/lib/lzw.js
   var require_lzw = __commonJS({
-    "pixel-build/node_modules/gifuct-js/lib/lzw.js"(exports) {
+    "node_modules/gifuct-js/lib/lzw.js"(exports) {
       "use strict";
       Object.defineProperty(exports, "__esModule", {
         value: true
@@ -1324,9 +1324,9 @@
     }
   });
 
-  // pixel-build/node_modules/gifuct-js/lib/index.js
+  // node_modules/gifuct-js/lib/index.js
   var require_lib2 = __commonJS({
-    "pixel-build/node_modules/gifuct-js/lib/index.js"(exports) {
+    "node_modules/gifuct-js/lib/index.js"(exports) {
       "use strict";
       Object.defineProperty(exports, "__esModule", {
         value: true
@@ -1408,21 +1408,10 @@
     }
   });
 
-  // site-work/js/pixel-studio-source.js
+  // ../../js/pixel-studio-source.js
   var import_gifenc = __toESM(require_gifenc());
 
-  // site-work/js/brush-geometry.js
-  function pixelBrushBounds(x2, y, size, width, height = size) {
-    const offset = Math.floor((width - 1) / 2);
-    return {
-      left: Math.max(0, x2 - offset),
-      top: Math.max(0, y - offset),
-      right: Math.min(size, x2 - offset + width),
-      bottom: Math.min(height, y - offset + width)
-    };
-  }
-
-  // pixel-build/node_modules/fflate/esm/browser.js
+  // node_modules/fflate/esm/browser.js
   var u8 = Uint8Array;
   var u16 = Uint16Array;
   var i32 = Int32Array;
@@ -1580,7 +1569,9 @@
   for (i = 0; i < 32; ++i)
     fdt[i] = 5;
   var i;
+  var flm = /* @__PURE__ */ hMap(flt, 9, 0);
   var flrm = /* @__PURE__ */ hMap(flt, 9, 1);
+  var fdm = /* @__PURE__ */ hMap(fdt, 5, 0);
   var fdrm = /* @__PURE__ */ hMap(fdt, 5, 1);
   var max = function(a) {
     var m = a[0];
@@ -1776,7 +1767,353 @@
     } while (!final);
     return bt != buf.length && noBuf ? slc(buf, 0, bt) : buf.subarray(0, bt);
   };
+  var wbits = function(d, p, v) {
+    v <<= p & 7;
+    var o = p / 8 | 0;
+    d[o] |= v;
+    d[o + 1] |= v >> 8;
+  };
+  var wbits16 = function(d, p, v) {
+    v <<= p & 7;
+    var o = p / 8 | 0;
+    d[o] |= v;
+    d[o + 1] |= v >> 8;
+    d[o + 2] |= v >> 16;
+  };
+  var hTree = function(d, mb) {
+    var t = [];
+    for (var i2 = 0; i2 < d.length; ++i2) {
+      if (d[i2])
+        t.push({ s: i2, f: d[i2] });
+    }
+    var s = t.length;
+    var t2 = t.slice();
+    if (!s)
+      return { t: et, l: 0 };
+    if (s == 1) {
+      var v = new u8(t[0].s + 1);
+      v[t[0].s] = 1;
+      return { t: v, l: 1 };
+    }
+    t.sort(function(a, b) {
+      return a.f - b.f;
+    });
+    t.push({ s: -1, f: 25001 });
+    var l = t[0], r = t[1], i0 = 0, i1 = 1, i22 = 2;
+    t[0] = { s: -1, f: l.f + r.f, l, r };
+    while (i1 != s - 1) {
+      l = t[t[i0].f < t[i22].f ? i0++ : i22++];
+      r = t[i0 != i1 && t[i0].f < t[i22].f ? i0++ : i22++];
+      t[i1++] = { s: -1, f: l.f + r.f, l, r };
+    }
+    var maxSym = t2[0].s;
+    for (var i2 = 1; i2 < s; ++i2) {
+      if (t2[i2].s > maxSym)
+        maxSym = t2[i2].s;
+    }
+    var tr = new u16(maxSym + 1);
+    var mbt = ln(t[i1 - 1], tr, 0);
+    if (mbt > mb) {
+      var i2 = 0, dt = 0;
+      var lft = mbt - mb, cst = 1 << lft;
+      t2.sort(function(a, b) {
+        return tr[b.s] - tr[a.s] || a.f - b.f;
+      });
+      for (; i2 < s; ++i2) {
+        var i2_1 = t2[i2].s;
+        if (tr[i2_1] > mb) {
+          dt += cst - (1 << mbt - tr[i2_1]);
+          tr[i2_1] = mb;
+        } else
+          break;
+      }
+      dt >>= lft;
+      while (dt > 0) {
+        var i2_2 = t2[i2].s;
+        if (tr[i2_2] < mb)
+          dt -= 1 << mb - tr[i2_2]++ - 1;
+        else
+          ++i2;
+      }
+      for (; i2 >= 0 && dt; --i2) {
+        var i2_3 = t2[i2].s;
+        if (tr[i2_3] == mb) {
+          --tr[i2_3];
+          ++dt;
+        }
+      }
+      mbt = mb;
+    }
+    return { t: new u8(tr), l: mbt };
+  };
+  var ln = function(n, l, d) {
+    return n.s == -1 ? Math.max(ln(n.l, l, d + 1), ln(n.r, l, d + 1)) : l[n.s] = d;
+  };
+  var lc = function(c) {
+    var s = c.length;
+    while (s && !c[--s])
+      ;
+    var cl = new u16(++s);
+    var cli = 0, cln = c[0], cls = 1;
+    var w = function(v) {
+      cl[cli++] = v;
+    };
+    for (var i2 = 1; i2 <= s; ++i2) {
+      if (c[i2] == cln && i2 != s)
+        ++cls;
+      else {
+        if (!cln && cls > 2) {
+          for (; cls > 138; cls -= 138)
+            w(32754);
+          if (cls > 2) {
+            w(cls > 10 ? cls - 11 << 5 | 28690 : cls - 3 << 5 | 12305);
+            cls = 0;
+          }
+        } else if (cls > 3) {
+          w(cln), --cls;
+          for (; cls > 6; cls -= 6)
+            w(8304);
+          if (cls > 2)
+            w(cls - 3 << 5 | 8208), cls = 0;
+        }
+        while (cls--)
+          w(cln);
+        cls = 1;
+        cln = c[i2];
+      }
+    }
+    return { c: cl.subarray(0, cli), n: s };
+  };
+  var clen = function(cf, cl) {
+    var l = 0;
+    for (var i2 = 0; i2 < cl.length; ++i2)
+      l += cf[i2] * cl[i2];
+    return l;
+  };
+  var wfblk = function(out, pos, dat) {
+    var s = dat.length;
+    var o = shft(pos + 2);
+    out[o] = s & 255;
+    out[o + 1] = s >> 8;
+    out[o + 2] = out[o] ^ 255;
+    out[o + 3] = out[o + 1] ^ 255;
+    for (var i2 = 0; i2 < s; ++i2)
+      out[o + i2 + 4] = dat[i2];
+    return (o + 4 + s) * 8;
+  };
+  var wblk = function(dat, out, final, syms, lf, df, eb, li, bs, bl, p) {
+    wbits(out, p++, final);
+    ++lf[256];
+    var _a2 = hTree(lf, 15), dlt = _a2.t, mlb = _a2.l;
+    var _b2 = hTree(df, 15), ddt = _b2.t, mdb = _b2.l;
+    var _c = lc(dlt), lclt = _c.c, nlc = _c.n;
+    var _d = lc(ddt), lcdt = _d.c, ndc = _d.n;
+    var lcfreq = new u16(19);
+    for (var i2 = 0; i2 < lclt.length; ++i2)
+      ++lcfreq[lclt[i2] & 31];
+    for (var i2 = 0; i2 < lcdt.length; ++i2)
+      ++lcfreq[lcdt[i2] & 31];
+    var _e = hTree(lcfreq, 7), lct = _e.t, mlcb = _e.l;
+    var nlcc = 19;
+    for (; nlcc > 4 && !lct[clim[nlcc - 1]]; --nlcc)
+      ;
+    var flen = bl + 5 << 3;
+    var ftlen = clen(lf, flt) + clen(df, fdt) + eb;
+    var dtlen = clen(lf, dlt) + clen(df, ddt) + eb + 14 + 3 * nlcc + clen(lcfreq, lct) + 2 * lcfreq[16] + 3 * lcfreq[17] + 7 * lcfreq[18];
+    if (bs >= 0 && flen <= ftlen && flen <= dtlen)
+      return wfblk(out, p, dat.subarray(bs, bs + bl));
+    var lm, ll, dm, dl;
+    wbits(out, p, 1 + (dtlen < ftlen)), p += 2;
+    if (dtlen < ftlen) {
+      lm = hMap(dlt, mlb, 0), ll = dlt, dm = hMap(ddt, mdb, 0), dl = ddt;
+      var llm = hMap(lct, mlcb, 0);
+      wbits(out, p, nlc - 257);
+      wbits(out, p + 5, ndc - 1);
+      wbits(out, p + 10, nlcc - 4);
+      p += 14;
+      for (var i2 = 0; i2 < nlcc; ++i2)
+        wbits(out, p + 3 * i2, lct[clim[i2]]);
+      p += 3 * nlcc;
+      var lcts = [lclt, lcdt];
+      for (var it = 0; it < 2; ++it) {
+        var clct = lcts[it];
+        for (var i2 = 0; i2 < clct.length; ++i2) {
+          var len = clct[i2] & 31;
+          wbits(out, p, llm[len]), p += lct[len];
+          if (len > 15)
+            wbits(out, p, clct[i2] >> 5 & 127), p += clct[i2] >> 12;
+        }
+      }
+    } else {
+      lm = flm, ll = flt, dm = fdm, dl = fdt;
+    }
+    for (var i2 = 0; i2 < li; ++i2) {
+      var sym = syms[i2];
+      if (sym > 255) {
+        var len = sym >> 18 & 31;
+        wbits16(out, p, lm[len + 257]), p += ll[len + 257];
+        if (len > 7)
+          wbits(out, p, sym >> 23 & 31), p += fleb[len];
+        var dst = sym & 31;
+        wbits16(out, p, dm[dst]), p += dl[dst];
+        if (dst > 3)
+          wbits16(out, p, sym >> 5 & 8191), p += fdeb[dst];
+      } else {
+        wbits16(out, p, lm[sym]), p += ll[sym];
+      }
+    }
+    wbits16(out, p, lm[256]);
+    return p + ll[256];
+  };
+  var deo = /* @__PURE__ */ new i32([65540, 131080, 131088, 131104, 262176, 1048704, 1048832, 2114560, 2117632]);
   var et = /* @__PURE__ */ new u8(0);
+  var dflt = function(dat, lvl, plvl, pre, post, st) {
+    var s = st.z || dat.length;
+    var o = new u8(pre + s + 5 * (1 + Math.ceil(s / 7e3)) + post);
+    var w = o.subarray(pre, o.length - post);
+    var lst = st.l;
+    var pos = (st.r || 0) & 7;
+    if (lvl) {
+      if (pos)
+        w[0] = st.r >> 3;
+      var opt = deo[lvl - 1];
+      var n = opt >> 13, c = opt & 8191;
+      var msk_1 = (1 << plvl) - 1;
+      var prev = st.p || new u16(32768), head = st.h || new u16(msk_1 + 1);
+      var bs1_1 = Math.ceil(plvl / 3), bs2_1 = 2 * bs1_1;
+      var hsh = function(i3) {
+        return (dat[i3] ^ dat[i3 + 1] << bs1_1 ^ dat[i3 + 2] << bs2_1) & msk_1;
+      };
+      var syms = new i32(25e3);
+      var lf = new u16(288), df = new u16(32);
+      var lc_1 = 0, eb = 0, i2 = st.i || 0, li = 0, wi = st.w || 0, bs = 0;
+      for (; i2 + 2 < s; ++i2) {
+        var hv = hsh(i2);
+        var imod = i2 & 32767, pimod = head[hv];
+        prev[imod] = pimod;
+        head[hv] = imod;
+        if (wi <= i2) {
+          var rem = s - i2;
+          if ((lc_1 > 7e3 || li > 24576) && (rem > 423 || !lst)) {
+            pos = wblk(dat, w, 0, syms, lf, df, eb, li, bs, i2 - bs, pos);
+            li = lc_1 = eb = 0, bs = i2;
+            for (var j = 0; j < 286; ++j)
+              lf[j] = 0;
+            for (var j = 0; j < 30; ++j)
+              df[j] = 0;
+          }
+          var l = 2, d = 0, ch_1 = c, dif = imod - pimod & 32767;
+          if (rem > 2 && hv == hsh(i2 - dif)) {
+            var maxn = Math.min(n, rem) - 1;
+            var maxd = Math.min(32767, i2);
+            var ml = Math.min(258, rem);
+            while (dif <= maxd && --ch_1 && imod != pimod) {
+              if (dat[i2 + l] == dat[i2 + l - dif]) {
+                var nl = 0;
+                for (; nl < ml && dat[i2 + nl] == dat[i2 + nl - dif]; ++nl)
+                  ;
+                if (nl > l) {
+                  l = nl, d = dif;
+                  if (nl > maxn)
+                    break;
+                  var mmd = Math.min(dif, nl - 2);
+                  var md = 0;
+                  for (var j = 0; j < mmd; ++j) {
+                    var ti = i2 - dif + j & 32767;
+                    var pti = prev[ti];
+                    var cd = ti - pti & 32767;
+                    if (cd > md)
+                      md = cd, pimod = ti;
+                  }
+                }
+              }
+              imod = pimod, pimod = prev[imod];
+              dif += imod - pimod & 32767;
+            }
+          }
+          if (d) {
+            syms[li++] = 268435456 | revfl[l] << 18 | revfd[d];
+            var lin = revfl[l] & 31, din = revfd[d] & 31;
+            eb += fleb[lin] + fdeb[din];
+            ++lf[257 + lin];
+            ++df[din];
+            wi = i2 + l;
+            ++lc_1;
+          } else {
+            syms[li++] = dat[i2];
+            ++lf[dat[i2]];
+          }
+        }
+      }
+      for (i2 = Math.max(i2, wi); i2 < s; ++i2) {
+        syms[li++] = dat[i2];
+        ++lf[dat[i2]];
+      }
+      pos = wblk(dat, w, lst, syms, lf, df, eb, li, bs, i2 - bs, pos);
+      if (!lst) {
+        st.r = pos & 7 | w[pos / 8 | 0] << 3;
+        pos -= 7;
+        st.h = head, st.p = prev, st.i = i2, st.w = wi;
+      }
+    } else {
+      for (var i2 = st.w || 0; i2 < s + lst; i2 += 65535) {
+        var e = i2 + 65535;
+        if (e >= s) {
+          w[pos / 8 | 0] = lst;
+          e = s;
+        }
+        pos = wfblk(w, pos + 1, dat.subarray(i2, e));
+      }
+      st.i = s;
+    }
+    return slc(o, 0, pre + shft(pos) + post);
+  };
+  var crct = /* @__PURE__ */ (function() {
+    var t = new Int32Array(256);
+    for (var i2 = 0; i2 < 256; ++i2) {
+      var c = i2, k = 9;
+      while (--k)
+        c = (c & 1 && -306674912) ^ c >>> 1;
+      t[i2] = c;
+    }
+    return t;
+  })();
+  var crc = function() {
+    var c = -1;
+    return {
+      p: function(d) {
+        var cr = c;
+        for (var i2 = 0; i2 < d.length; ++i2)
+          cr = crct[cr & 255 ^ d[i2]] ^ cr >>> 8;
+        c = cr;
+      },
+      d: function() {
+        return ~c;
+      }
+    };
+  };
+  var dopt = function(dat, opt, pre, post, st) {
+    if (!st) {
+      st = { l: 1 };
+      if (opt.dictionary) {
+        var dict = opt.dictionary.subarray(-32768);
+        var newDat = new u8(dict.length + dat.length);
+        newDat.set(dict);
+        newDat.set(dat, dict.length);
+        dat = newDat;
+        st.w = dict.length;
+      }
+    }
+    return dflt(dat, opt.level == null ? 6 : opt.level, opt.mem == null ? st.l ? Math.ceil(Math.max(8, Math.min(13, Math.log(dat.length))) * 1.5) : 20 : 12 + opt.mem, pre, post, st);
+  };
+  var mrg = function(a, b) {
+    var o = {};
+    for (var k in a)
+      o[k] = a[k];
+    for (var k in b)
+      o[k] = b[k];
+    return o;
+  };
   var b2 = function(d, b) {
     return d[b] | d[b + 1] << 8;
   };
@@ -1786,9 +2123,30 @@
   var b8 = function(d, b) {
     return b4(d, b) + b4(d, b + 4) * 4294967296;
   };
+  var wbytes = function(d, b, v) {
+    for (; v; ++b)
+      d[b] = v, v >>>= 8;
+  };
+  function deflateSync(data, opts) {
+    return dopt(data, opts || {}, 0, 0);
+  }
   function inflateSync(data, opts) {
     return inflt(data, { i: 2 }, opts && opts.out, opts && opts.dictionary);
   }
+  var fltn = function(d, p, t, o) {
+    for (var k in d) {
+      var val = d[k], n = p + k, op = o;
+      if (Array.isArray(val))
+        op = mrg(o, val[1]), val = val[0];
+      if (ArrayBuffer.isView(val))
+        t[n] = [val, op];
+      else {
+        t[n += "/"] = [new u8(0), op];
+        fltn(val, n, t, o);
+      }
+    }
+  };
+  var te = typeof TextEncoder != "undefined" && /* @__PURE__ */ new TextEncoder();
   var td = typeof TextDecoder != "undefined" && /* @__PURE__ */ new TextDecoder();
   var tds = 0;
   try {
@@ -1812,6 +2170,39 @@
         r += String.fromCharCode((c & 15) << 12 | (d[i2++] & 63) << 6 | d[i2++] & 63);
     }
   };
+  function strToU8(str, latin1) {
+    if (latin1) {
+      var ar_1 = new u8(str.length);
+      for (var i2 = 0; i2 < str.length; ++i2)
+        ar_1[i2] = str.charCodeAt(i2);
+      return ar_1;
+    }
+    if (te)
+      return te.encode(str);
+    var l = str.length;
+    var ar = new u8(str.length + (str.length >> 1));
+    var ai = 0;
+    var w = function(v) {
+      ar[ai++] = v;
+    };
+    for (var i2 = 0; i2 < l; ++i2) {
+      if (ai + 5 > ar.length) {
+        var n = new u8(ai + 8 + (l - i2 << 1));
+        n.set(ar);
+        ar = n;
+      }
+      var c = str.charCodeAt(i2);
+      if (c < 128 || latin1)
+        w(c);
+      else if (c < 2048)
+        w(192 | c >> 6), w(128 | c & 63);
+      else if (c > 55295 && c < 57344)
+        c = 65536 + (c & 1023 << 10) | str.charCodeAt(++i2) & 1023, w(240 | c >> 18), w(128 | c >> 12 & 63), w(128 | c >> 6 & 63), w(128 | c & 63);
+      else
+        w(224 | c >> 12), w(128 | c >> 6 & 63), w(128 | c & 63);
+    }
+    return slc(ar, 0, ai);
+  }
   function strFromU8(dat, latin1) {
     if (latin1) {
       var r = "";
@@ -1854,6 +2245,107 @@
     }
     return [sc, su, off, 0];
   };
+  var exfl = function(ex) {
+    var le = 0;
+    if (ex) {
+      for (var k in ex) {
+        var l = ex[k].length;
+        if (l > 65535)
+          err(9);
+        le += l + 4;
+      }
+    }
+    return le;
+  };
+  var wzh = function(d, b, f, fn, u, c, ce, co) {
+    var fl2 = fn.length, ex = f.extra, col = co && co.length;
+    var exl = exfl(ex);
+    wbytes(d, b, ce != null ? 33639248 : 67324752), b += 4;
+    if (ce != null)
+      d[b++] = 20, d[b++] = f.os;
+    d[b] = 20, b += 2;
+    d[b++] = f.flag << 1 | (c < 0 && 8), d[b++] = u && 8;
+    d[b++] = f.compression & 255, d[b++] = f.compression >> 8;
+    var dt = new Date(f.mtime == null ? Date.now() : f.mtime), y = dt.getFullYear() - 1980;
+    if (y < 0 || y > 119)
+      err(10);
+    wbytes(d, b, y << 25 | dt.getMonth() + 1 << 21 | dt.getDate() << 16 | dt.getHours() << 11 | dt.getMinutes() << 5 | dt.getSeconds() >> 1), b += 4;
+    if (c != -1) {
+      wbytes(d, b, f.crc);
+      wbytes(d, b + 4, c < 0 ? -c - 2 : c);
+      wbytes(d, b + 8, f.size);
+    }
+    wbytes(d, b + 12, fl2);
+    wbytes(d, b + 14, exl), b += 16;
+    if (ce != null) {
+      wbytes(d, b, col);
+      wbytes(d, b + 6, f.attrs);
+      wbytes(d, b + 10, ce), b += 14;
+    }
+    d.set(fn, b);
+    b += fl2;
+    if (exl) {
+      for (var k in ex) {
+        var exf = ex[k], l = exf.length;
+        wbytes(d, b, +k);
+        wbytes(d, b + 2, l);
+        d.set(exf, b + 4), b += 4 + l;
+      }
+    }
+    if (col)
+      d.set(co, b), b += col;
+    return b;
+  };
+  var wzf = function(o, b, c, d, e) {
+    wbytes(o, b, 101010256);
+    wbytes(o, b + 8, c);
+    wbytes(o, b + 10, c);
+    wbytes(o, b + 12, d);
+    wbytes(o, b + 16, e);
+  };
+  function zipSync(data, opts) {
+    if (!opts)
+      opts = {};
+    var r = {};
+    var files = [];
+    fltn(data, "", r, opts);
+    var o = 0;
+    var tot = 0;
+    for (var fn in r) {
+      var _a2 = r[fn], file = _a2[0], p = _a2[1];
+      var compression = p.level == 0 ? 0 : 8;
+      var f = strToU8(fn), s = f.length;
+      var com = p.comment, m = com && strToU8(com), ms = m && m.length;
+      var exl = exfl(p.extra);
+      if (s > 65535)
+        err(11);
+      var d = compression ? deflateSync(file, p) : file, l = d.length;
+      var c = crc();
+      c.p(file);
+      files.push(mrg(p, {
+        size: file.length,
+        crc: c.d(),
+        c: d,
+        f,
+        m,
+        u: s != fn.length || m && com.length != ms,
+        o,
+        compression
+      }));
+      o += 30 + s + exl + l;
+      tot += 76 + 2 * (s + exl) + (ms || 0) + l;
+    }
+    var out = new u8(tot + 22), oe = o, cdl = tot - o;
+    for (var i2 = 0; i2 < files.length; ++i2) {
+      var f = files[i2];
+      wzh(out, f.o, f, f.f, f.u, f.c.length);
+      var badd = 30 + f.f.length + exfl(f.extra);
+      out.set(f.c, f.o + badd);
+      wzh(out, o, f, f.f, f.u, f.c.length, f.o, f.m), o += 16 + badd + (f.m ? f.m.length : 0);
+    }
+    wzf(out, o, files.length, cdl, oe);
+    return out;
+  }
   function unzipSync(data, opts) {
     var files = {};
     var e = data.length - 22;
@@ -1896,7 +2388,18 @@
     return files;
   }
 
-  // site-work/js/pixel-import.js
+  // ../../js/brush-geometry.js
+  function pixelBrushBounds(x2, y, size, width, height = size) {
+    const offset = Math.floor((width - 1) / 2);
+    return {
+      left: Math.max(0, x2 - offset),
+      top: Math.max(0, y - offset),
+      right: Math.min(size, x2 - offset + width),
+      bottom: Math.min(height, y - offset + width)
+    };
+  }
+
+  // ../../js/pixel-import.js
   var import_gifuct_js = __toESM(require_lib2());
   var IMPORT_LIMITS = { bytes: 25 * 1024 * 1024, dimension: 512, frames: 256, pixels: 16e6 };
   var imageName = /\.(png|jpe?g|webp|gif)$/i;
@@ -2019,13 +2522,59 @@
     }) };
   }
 
-  // site-work/js/pixel-studio-source.js
+  // ../../js/pixel-selection.js
+  function selectionBounds(start, end) {
+    return {
+      left: Math.min(start.x, end.x),
+      top: Math.min(start.y, end.y),
+      right: Math.max(start.x, end.x) + 1,
+      bottom: Math.max(start.y, end.y) + 1
+    };
+  }
+  function selectionContains(bounds, point) {
+    return point.x >= bounds.left && point.x < bounds.right && point.y >= bounds.top && point.y < bounds.bottom;
+  }
+  function moveSelection(pixels, width, height, bounds, dx, dy) {
+    dx = Math.max(-bounds.left, Math.min(width - bounds.right, dx));
+    dy = Math.max(-bounds.top, Math.min(height - bounds.bottom, dy));
+    if (!dx && !dy) return null;
+    const moved = new Uint32Array(pixels);
+    let hasPixels = false;
+    for (let y = bounds.top; y < bounds.bottom; y++) {
+      moved.fill(0, y * width + bounds.left, y * width + bounds.right);
+    }
+    for (let y = bounds.top; y < bounds.bottom; y++) {
+      for (let x2 = bounds.left; x2 < bounds.right; x2++) {
+        const pixel = pixels[y * width + x2];
+        if (!(pixel & 255)) continue;
+        hasPixels = true;
+        moved[(y + dy) * width + x2 + dx] = pixel;
+      }
+    }
+    return {
+      pixels: moved,
+      hasPixels,
+      bounds: {
+        left: bounds.left + dx,
+        top: bounds.top + dy,
+        right: bounds.right + dx,
+        bottom: bounds.bottom + dy
+      }
+    };
+  }
+
+  // ../../js/pixel-studio-source.js
   (() => {
     const $ = (id) => document.getElementById(id), canvas = $("pixel-canvas");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     let size = 32, height = 32, frames = [], current = 0, layer = 0, tool = "pencil", grid = true, playing = null, drawing = false;
     let history = [], colour = 4278190335;
+    let selection = null;
+    let selectionGesture = null;
+    let activePointer = null;
+    const selectionControls = $("pixel-selection-controls");
+    const nudgeButtons = [...document.querySelectorAll("[data-pixel-nudge]")];
     const shell = $("pixel-canvas-shell"), brushPreview = document.createElement("div");
     brushPreview.className = "pixel-brush-preview";
     brushPreview.hidden = true;
@@ -2143,6 +2692,7 @@
       current = 0;
       layer = 0;
       history = [];
+      selection = null;
       update();
     }
     function rgba(n) {
@@ -2180,7 +2730,16 @@
           ctx.fillRect(i2 % size * cell, Math.floor(i2 / size) * cell, cell, cell);
         }
       }
-      const data = composite(frames[current]);
+      const frame = frames[current];
+      const preview = selectionGesture?.preview;
+      const displayedFrame = preview ? {
+        ...frame,
+        layers: frame.layers.map((item, index) => index === layer ? {
+          ...item,
+          pixels: preview.pixels
+        } : item)
+      } : frame;
+      const data = composite(displayedFrame);
       for (let i2 = 0; i2 < data.length; i2++) if (data[i2] & 255) {
         const c = rgba(data[i2]);
         ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${c[3] / 255})`;
@@ -2203,6 +2762,7 @@
         ctx.lineWidth = 1;
         ctx.stroke();
       }
+      drawSelection(cell);
       updateBrushPreview();
       $("pixel-info").textContent = `${size} \xD7 ${height} \xB7 frame ${current + 1}/${frames.length} \xB7 ${frames[current].layers[layer].name}`;
     }
@@ -2215,6 +2775,7 @@
         select.type = "button";
         select.textContent = item.name;
         select.addEventListener("click", () => {
+          if (layer !== i2) selection = null;
           layer = i2;
           update();
         });
@@ -2245,6 +2806,7 @@
         b.setAttribute("aria-label", `Frame ${i2 + 1}, ${Math.round(frame.duration || 125)} milliseconds`);
         b.addEventListener("click", () => {
           stop();
+          if (current !== i2) selection = null;
           current = i2;
           layer = Math.min(layer, frames[i2].layers.length - 1);
           update();
@@ -2255,10 +2817,11 @@
     }
     function update() {
       renderLists();
+      updateSelectionControls();
       draw();
     }
     function checkpoint() {
-      history.push({ frame: current, data: copyFrame(frames[current]) });
+      history.push({ frame: current, data: copyFrame(frames[current]), selection });
       if (history.length > 25) history.shift();
       $("pixel-undo").disabled = false;
     }
@@ -2297,39 +2860,163 @@
       if (!(val & 255)) return;
       setColour("#" + (val >>> 8).toString(16).padStart(6, "0"));
     }
+    function drawSelection(cell) {
+      const bounds = selectionGesture?.preview?.bounds || selection;
+      if (!bounds || tool !== "select" || playing) return;
+      const x2 = bounds.left * cell + 0.5;
+      const y = bounds.top * cell + 0.5;
+      const w = Math.min(canvas.width - 1, bounds.right * cell) - x2;
+      const h = Math.min(canvas.height - 1, bounds.bottom * cell) - y;
+      ctx.save();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "#101629";
+      ctx.strokeRect(x2, y, w, h);
+      ctx.strokeStyle = "#fff";
+      ctx.setLineDash([4, 3]);
+      ctx.strokeRect(x2, y, w, h);
+      ctx.restore();
+    }
+    function updateSelectionControls() {
+      const active = tool === "select";
+      const enabled = active && Boolean(selection) && !playing;
+      selectionControls.hidden = !active;
+      nudgeButtons.forEach((button) => {
+        button.disabled = !enabled;
+      });
+      $("pixel-clear-selection").disabled = !enabled;
+    }
+    function clearSelection() {
+      selection = null;
+      canvas.dataset.moving = "false";
+      updateSelectionControls();
+      draw();
+    }
+    function finishMove(result) {
+      if (!result) return;
+      if (result.hasPixels) {
+        checkpoint();
+        frames[current].layers[layer].pixels = result.pixels;
+      }
+      selection = result.bounds;
+    }
+    function nudge(dx, dy) {
+      if (!selection || selectionGesture || playing || tool !== "select") return;
+      const pixels = frames[current].layers[layer].pixels;
+      finishMove(moveSelection(pixels, size, height, selection, dx, dy));
+      update();
+    }
+    function updateSelectionGesture(p) {
+      const gesture = selectionGesture;
+      if (gesture.last?.x === p.x && gesture.last?.y === p.y) return;
+      gesture.last = p;
+      if (gesture.moving) {
+        const pixels = frames[current].layers[layer].pixels;
+        gesture.preview = moveSelection(
+          pixels,
+          size,
+          height,
+          selection,
+          p.x - gesture.start.x,
+          p.y - gesture.start.y
+        );
+      } else {
+        selection = selectionBounds(gesture.start, p);
+      }
+      draw();
+    }
     let previous;
-    canvas.addEventListener("pointerdown", (e) => {
-      if (playing) return;
-      e.preventDefault();
-      const p = point(e);
+    canvas.addEventListener("pointerdown", (event) => {
+      if (playing || activePointer !== null || event.button !== 0) return;
+      event.preventDefault();
+      canvas.focus({ preventScroll: true });
+      const p = point(event);
       if (tool === "picker") {
         pick(p.x, p.y);
         return;
       }
       if (tool === "fill") {
         flood(p.x, p.y);
+        renderLists();
+        return;
+      }
+      activePointer = event.pointerId;
+      canvas.setPointerCapture(activePointer);
+      if (tool === "select") {
+        const moving = selection && selectionContains(selection, p);
+        selectionGesture = { start: p, moving, former: selection };
+        updateSelectionGesture(p);
         return;
       }
       checkpoint();
       drawing = true;
       previous = p;
-      canvas.setPointerCapture(e.pointerId);
       paint(p.x, p.y);
     });
-    canvas.addEventListener("pointermove", (e) => {
-      updateBrushPreview(e);
-      if (!drawing) return;
-      const p = point(e);
-      line(previous, p);
-      previous = p;
+    canvas.addEventListener("pointermove", (event) => {
+      updateBrushPreview(event);
+      const p = point(event);
+      canvas.dataset.moving = String(Boolean(selection && selectionContains(selection, p)));
+      if (activePointer !== event.pointerId) return;
+      if (selectionGesture) {
+        updateSelectionGesture(p);
+      } else if (drawing) {
+        line(previous, p);
+        previous = p;
+      }
     });
-    canvas.addEventListener("pointerup", () => drawing = false);
-    canvas.addEventListener("pointercancel", () => drawing = false);
-    document.querySelectorAll("[data-pixel-tool]").forEach((b) => b.addEventListener("click", () => {
-      tool = b.dataset.pixelTool;
-      updateBrushPreview();
-      document.querySelectorAll("[data-pixel-tool]").forEach((x2) => x2.classList.toggle("is-active", x2 === b));
-    }));
+    function finishPointer(event, cancelled = false) {
+      if (activePointer !== event.pointerId) return;
+      if (selectionGesture) {
+        if (cancelled) {
+          selection = selectionGesture.former;
+        } else {
+          updateSelectionGesture(point(event));
+          finishMove(selectionGesture.preview);
+        }
+        selectionGesture = null;
+      }
+      activePointer = null;
+      drawing = false;
+      update();
+    }
+    canvas.addEventListener("pointerup", (event) => finishPointer(event));
+    canvas.addEventListener("pointercancel", (event) => finishPointer(event, true));
+    canvas.addEventListener("lostpointercapture", (event) => finishPointer(event, true));
+    function selectTool(nextTool) {
+      tool = nextTool;
+      canvas.dataset.tool = tool;
+      if (tool === "select" && shell.dataset.pan === "true") $("pixel-pan").click();
+      document.querySelectorAll("[data-pixel-tool]").forEach((button) => {
+        const active = button.dataset.pixelTool === tool;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+      updateSelectionControls();
+      draw();
+    }
+    document.querySelectorAll("[data-pixel-tool]").forEach((button) => {
+      button.addEventListener("click", () => selectTool(button.dataset.pixelTool));
+    });
+    nudgeButtons.forEach((button) => {
+      button.addEventListener("click", () => nudge(...button.dataset.pixelNudge.split(",").map(Number)));
+    });
+    $("pixel-clear-selection").addEventListener("click", clearSelection);
+    const arrowDeltas = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1]
+    };
+    canvas.addEventListener("keydown", (event) => {
+      if (tool !== "select" || !selection || playing || selectionGesture) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        clearSelection();
+      } else if (Object.prototype.hasOwnProperty.call(arrowDeltas, event.key)) {
+        event.preventDefault();
+        nudge(...arrowDeltas[event.key]);
+      }
+    });
     renderPalette();
     setColour("#ff0000");
     $("pixel-palette-set").addEventListener("change", renderPalette);
@@ -2371,8 +3058,10 @@
     $("pixel-undo").addEventListener("click", () => {
       const last = history.pop();
       if (!last) return;
+      stop();
       current = last.frame;
       frames[current] = last.data;
+      selection = last.selection;
       layer = Math.min(layer, frames[current].layers.length - 1);
       update();
     });
@@ -2387,6 +3076,7 @@
       const name = `Layer ${frames[current].layers.length + 1}`;
       frames.forEach((f) => f.layers.push(freshLayer(name)));
       layer = frames[current].layers.length - 1;
+      selection = null;
       update();
     });
     $("pixel-add-frame").addEventListener("click", () => {
@@ -2394,6 +3084,7 @@
       history = [];
       frames.splice(current + 1, 0, freshFrame());
       current++;
+      selection = null;
       update();
     });
     $("pixel-duplicate-frame").addEventListener("click", () => {
@@ -2408,6 +3099,7 @@
       stop();
       history = [];
       frames.splice(current, 1);
+      selection = null;
       current = Math.min(current, frames.length - 1);
       layer = Math.min(layer, frames[current].layers.length - 1);
       update();
@@ -2418,7 +3110,10 @@
         playing = null;
         $("pixel-play").textContent = "Play";
       }
-      if (frames.length) draw();
+      if (frames.length) {
+        updateSelectionControls();
+        draw();
+      }
     }
     function play() {
       if (frames.length < 2) {
@@ -2431,8 +3126,10 @@
         highlightFrame();
         playing = setTimeout(advance, frames[current].duration || 125);
       }
+      selection = null;
       playing = setTimeout(advance, frames[current].duration || 125);
       $("pixel-play").textContent = "Stop";
+      updateSelectionControls();
       draw();
     }
     function highlightFrame() {
@@ -2454,12 +3151,53 @@
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 6e4);
     }
-    $("pixel-download-png").addEventListener("click", () => {
-      const temp = document.createElement("canvas");
-      temp.width = size;
-      temp.height = height;
-      temp.getContext("2d").putImageData(new ImageData(pixelsToRGBA(exportComposite(frames[current])), size, height), 0, 0);
-      temp.toBlob((blob) => save(blob, "bootleg-pixel-art.png"), "image/png");
+    function frameFilename(index) {
+      return `frame-${String(index + 1).padStart(4, "0")}.png`;
+    }
+    function framePng(frame) {
+      const output = document.createElement("canvas");
+      output.width = size;
+      output.height = height;
+      output.getContext("2d").putImageData(
+        new ImageData(pixelsToRGBA(exportComposite(frame)), size, height),
+        0,
+        0
+      );
+      return new Promise((resolve, reject) => {
+        output.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error("The browser could not encode this frame."));
+        }, "image/png");
+      });
+    }
+    const status = $("pixel-status");
+    $("pixel-download-png").addEventListener("click", async () => {
+      const index = current;
+      try {
+        save(await framePng(frames[index]), frameFilename(index));
+        status.textContent = `Exported frame ${index + 1} as PNG.`;
+      } catch (error) {
+        status.textContent = `PNG export failed: ${error.message}`;
+      }
+    });
+    const zipButton = $("pixel-download-zip");
+    zipButton.addEventListener("click", async () => {
+      zipButton.disabled = true;
+      const count = frames.length;
+      status.textContent = `Packing ${count} frame${count === 1 ? "" : "s"}\u2026`;
+      try {
+        const files = await Promise.all(frames.map(async (frame, index) => {
+          const blob = await framePng(frame);
+          return [`frames/${frameFilename(index)}`, new Uint8Array(await blob.arrayBuffer())];
+        }));
+        const archive = zipSync(Object.fromEntries(files), { level: 0 });
+        save(new Blob([archive], { type: "application/zip" }), "bootleg-pixel-frames.zip");
+        status.textContent = `Exported ${count} numbered PNG frame${count === 1 ? "" : "s"} as ZIP.`;
+      } catch (error) {
+        status.textContent = `ZIP export failed: ${error.message}`;
+      } finally {
+        zipButton.disabled = false;
+      }
     });
     $("pixel-download-gif").addEventListener("click", () => {
       const colors = /* @__PURE__ */ new Map(), palette = [[0, 0, 0]];
@@ -2514,6 +3252,7 @@
         current = 0;
         layer = 0;
         history = [];
+        selection = null;
         $("pixel-background").value = "transparent";
         $("pixel-background-colour").hidden = true;
         const fps = Math.min(60, Math.max(1, Math.round(1e3 / frames[0].duration)));
@@ -2572,5 +3311,6 @@
       updateBrushPreview();
     });
     init();
+    selectTool(tool);
   })();
 })();

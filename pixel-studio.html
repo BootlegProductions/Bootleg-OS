@@ -16,7 +16,7 @@
     <meta name="twitter:title" content="Pixel Studio - Bootleg OS">
     <meta name="twitter:description" content="Pixel Studio — draw pixel art and animated GIFs in the browser.">
     <link rel="stylesheet" href="css/style.css?v=portfolio-review-1">
-    <link rel="stylesheet" href="css/pixel-studio.css?v=mobile-workspace-1">
+    <link rel="stylesheet" href="css/pixel-studio.css?v=frame-edit-1">
   <link rel="stylesheet" href="css/app-layout.css?v=desktop-icons-1">
   </head>
   <body class="pixel-studio-page">
@@ -93,7 +93,7 @@
             <button type="button" data-pixel-tool="fill">Fill</button><button type="button" data-pixel-tool="picker">Picker</button>
           </div>
           <div class="tool-field"><label for="pixel-brush">Brush <output id="pixel-brush-value">1</output> px</label><input type="range" id="pixel-brush" min="1" max="16" value="1"></div>
-          <button type="button" class="btn btn-small" id="pixel-undo">Undo stroke</button>
+          <button type="button" class="btn btn-small" id="pixel-undo">Undo edit</button>
           <div class="tool-divider"></div>
           <div class="tool-field"><label for="pixel-palette-set">Palette</label><select id="pixel-palette-set"><option value="classic">Classic RGB</option><option value="pastel">Pastel</option><option value="retro">Retro 16</option><option value="grey">Greyscale</option></select></div>
           <div class="pixel-palette" id="pixel-palette" aria-label="Quick colours"></div>
@@ -108,10 +108,24 @@
           <div class="pixel-main-bar">
             <span id="pixel-info">32 × 32 · frame 1</span>
             <label class="pixel-onion"><input id="pixel-onion" type="checkbox" checked> Onion skin</label>
+            <button class="btn btn-small" type="button" data-pixel-tool="select" aria-pressed="false" aria-controls="pixel-selection-controls">Select</button>
             <button class="btn btn-small pixel-pan-toggle" id="pixel-pan" type="button" aria-pressed="false">Pan</button>
           </div>
-          <div class="pixel-canvas-shell" id="pixel-canvas-shell"><canvas id="pixel-canvas" width="512" height="512" aria-label="Pixel drawing canvas"></canvas></div>
-          <div class="pixel-timeline"><div class="pixel-timeline-head"><h2>Frame strip</h2><small>Choose a frame to edit</small></div><div id="pixel-frames" class="pixel-frames" aria-label="Animation frames"></div></div>
+          <div class="pixel-canvas-shell" id="pixel-canvas-shell"><canvas id="pixel-canvas" width="512" height="512" aria-label="Pixel drawing canvas" aria-describedby="pixel-selection-help" tabindex="0"></canvas></div>
+          <div class="pixel-timeline">
+            <div id="pixel-selection-controls" class="pixel-selection-controls" hidden>
+              <p id="pixel-selection-help">Drag a box on the active layer, then drag inside it or nudge one pixel.</p>
+              <div class="pixel-selection-actions" role="group" aria-label="Move selected pixels">
+                <button type="button" class="btn btn-small" data-pixel-nudge="-1,0" aria-label="Move selection left" disabled>←</button>
+                <button type="button" class="btn btn-small" data-pixel-nudge="0,-1" aria-label="Move selection up" disabled>↑</button>
+                <button type="button" class="btn btn-small" data-pixel-nudge="0,1" aria-label="Move selection down" disabled>↓</button>
+                <button type="button" class="btn btn-small" data-pixel-nudge="1,0" aria-label="Move selection right" disabled>→</button>
+                <button type="button" class="btn btn-small" id="pixel-clear-selection" disabled>Clear selection</button>
+              </div>
+            </div>
+            <div class="pixel-timeline-head"><h2>Frame strip</h2><small>Choose a frame to edit</small></div>
+            <div id="pixel-frames" class="pixel-frames" aria-label="Animation frames"></div>
+          </div>
           <section class="pixel-canvas-toolbar" aria-label="Canvas settings">
             <div class="tool-field"><label for="pixel-size">Canvas size</label><select id="pixel-size"><option value="16">16 × 16</option><option value="32" selected>32 × 32</option><option value="48">48 × 48</option><option value="64">64 × 64</option><option value="128">128 × 128</option><option value="256">256 × 256</option></select></div>
             <button type="button" class="btn btn-small" id="pixel-new">New blank canvas</button>
@@ -134,7 +148,12 @@
           <label class="pixel-fps">Speed <input type="range" id="pixel-fps" min="1" max="60" value="8"><output id="pixel-fps-value">8</output> FPS</label>
           <small>GIF timings are preserved on import. Changing speed applies to every frame.</small>
           <div class="tool-divider"></div><h2>Export</h2>
-          <button type="button" class="btn btn-small" id="pixel-download-png">Download PNG</button><button type="button" class="btn btn-small" id="pixel-download-gif">Download animated GIF</button>
+          <div class="pixel-export-actions">
+            <button type="button" class="btn btn-small" id="pixel-download-png">Current frame PNG</button>
+            <button type="button" class="btn btn-small" id="pixel-download-zip">All frames ZIP</button>
+            <button type="button" class="btn btn-small" id="pixel-download-gif">Download animated GIF</button>
+          </div>
+          <small>The ZIP includes numbered PNGs in the order shown in the frame strip.</small>
         </div></aside>
       </section>
     <aside class="tool-support-notice" aria-label="Support development"><div><strong>Useful? Help build what comes next.</strong><p>These tools are free to use. If one saves you time, an optional coffee helps fund upgrades, new features and ongoing development. Thanks for the support.</p></div><a class="btn" href="https://buymeacoffee.com/supportweb" target="_blank" rel="noopener noreferrer">Support development ↗</a></aside>
@@ -144,7 +163,7 @@
       <div class="footer-left"><a class="footer-support" href="https://buymeacoffee.com/supportweb" target="_blank" rel="noopener noreferrer"><svg class="footer-coffee-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M7 12h16v9a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6Z" fill="currentColor"/><path d="M23 14h2a4 4 0 0 1 0 8h-2M5 29h21M11 3v5M16 2v5M21 3v5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span class="footer-support-copy"><strong>Buy me a coffee</strong><small>Thanks for supporting my work ♥</small></span></a><span class="footer-time"><span>LOCAL TIME</span><time id="local-clock"></time></span></div>
       <span class="footer-status"><span class="footer-online-dot" aria-hidden="true"></span>SYSTEM ONLINE</span>
     </footer>
-    <script src="js/pixel-studio.bundle.js?v=pixel-studio-3" type="module"></script>
+    <script src="js/pixel-studio.bundle.js?v=pixel-studio-4" type="module"></script>
     <script src="js/pixel-pan.js?v=1" defer></script>
     <script src="js/gallery-data.js?v=boots-chat-3"></script>
     <script src="js/image-viewer.js?v=2" defer></script>
