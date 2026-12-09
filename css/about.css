@@ -1,0 +1,100 @@
+.about-intro p {
+    max-width: 58ch;
+}
+
+.about-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.about-sections {
+    display: grid;
+    gap: clamp(14px, 2vw, 24px);
+    max-width: 1040px;
+    margin: clamp(16px, 3vw, 32px) auto;
+}
+
+.about-chapter {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.about-titlebar {
+    margin: 0;
+    padding: 10px clamp(16px, 2.5vw, 28px);
+    background: linear-gradient(105deg, #30245d, #563464);
+    border-bottom: 1px solid #9174a8;
+    color: #fff1ff;
+    font-size: clamp(1rem, 2.2vw, 1.3rem);
+    line-height: 1.35;
+}
+
+.about-chapter .card-content {
+    padding: clamp(16px, 3vw, 30px);
+}
+
+.about-chapter p {
+    max-width: 73ch;
+    line-height: 1.65;
+}
+
+.about-chapter p:first-child {
+    margin-top: 0;
+}
+
+.about-chapter p:last-child {
+    margin-bottom: 0;
+}
+
+.about-chapter p a {
+    color: #f6ace7;
+    text-decoration: underline;
+    text-underline-offset: .16em;
+}
+
+.about-chapter p a:hover,
+.about-chapter p a:focus-visible {
+    color: #ffe0a5;
+}
+
+.about-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: clamp(16px, 3vw, 28px);
+    align-items: start;
+}
+
+.about-split figure {
+    margin: 0;
+    padding: 8px;
+    border: 1px solid #9174a8;
+    border-radius: 8px;
+}
+
+.about-split img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: center 60%;
+    border-radius: 4px;
+}
+
+.about-split figcaption {
+    margin: 8px 2px 1px;
+    font-size: .85rem;
+    line-height: 1.4;
+}
+
+@media (max-width: 720px) {
+    .about-split {
+        grid-template-columns: 1fr;
+    }
+
+    .about-split figure {
+        max-width: 26rem;
+    }
+}

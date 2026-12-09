@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>
+   Pokémon Emerald Deluxe: How I Modded a Real Cartridge — Bootleg OS
+  </title>
+  <meta content="A DS and R4 walkthrough for backing up and editing Emerald safely, plus a downloadable playtest patch that brings the full National Dex to one game." name="description"/>
+  <link href="https://bootlegproductions.github.io/Bootleg-OS/blog-pages/pokemon-emerald-deluxe.html" rel="canonical"/>
+  <meta content="Pokémon Emerald Deluxe: How I Modded a Real Cartridge" property="og:title"/>
+  <meta content="A DS and R4 walkthrough for backing up and editing Emerald safely, plus a downloadable playtest patch that brings the full National Dex to one game." property="og:description"/>
+  <meta content="article" property="og:type"/>
+  <meta content="https://bootlegproductions.github.io/Bootleg-OS/blog-pages/pokemon-emerald-deluxe.html" property="og:url"/>
+  <meta content="https://bootlegproductions.github.io/Bootleg-OS/assets/blog/emerald/ds-save-backup.webp" property="og:image"/>
+  <meta content="summary_large_image" name="twitter:card"/>
+  <meta content="2026-12-09" property="article:published_time"/>
+  <meta content="2026-12-09" property="article:modified_time"/>
+  <link href="../assets/brand/favicon.svg?v=3" rel="icon" type="image/svg+xml"/>
+  <link href="../css/style.css?v=portfolio-review-1" rel="stylesheet"/>
+  <link href="../css/blog-editorial.css?v=editorial-7" rel="stylesheet"/>
+ </head>
+ <body class="blog-editorial">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+   <div class="shell topbar">
+    <a class="brand" href="../index.html">
+     <img alt="Bootleg logo" src="../assets/brand/bootleg-logo.jpg"/>
+     <span>
+      <strong>
+       Bootleg Productions
+      </strong>
+      <span>
+       Creative Hub / BOOTLEG OS
+      </span>
+     </span>
+    </a>
+    <nav class="nav">
+     <a href="../index.html">
+      Home
+     </a>
+     <a href="../projects.html">
+      Projects
+     </a>
+     <a href="../gallery.html">
+      Gallery
+     </a>
+     <div class="nav-dropdown">
+      <a class="nav-apps-link" href="../applications.html">
+       Apps
+       <span class="nav-caret">
+        ▾
+       </span>
+      </a>
+      <div class="nav-dropdown-menu">
+       <a href="../applications.html">
+        All Apps
+       </a>
+       <a href="../weather.html">
+        Weather
+       </a>
+       <a href="../clock.html">
+        World Clock
+       </a>
+       <a href="../radio.html">
+        Pirate Radio
+       </a>
+       <a href="../utilities.html">
+        Image Tools
+       </a>
+       <a href="../pixel-studio.html">
+        Pixel Studio
+       </a>
+       <a href="../video-compressor.html">
+        Video Compressor
+       </a>
+       <a href="../archive-scraper.html">
+        Archive Scraper
+       </a>
+       <a href="../youtube-downloader.html">
+        Video Converter
+       </a>
+      </div>
+     </div>
+     <a href="../blog.html">
+      Blog
+     </a>
+     <a href="../contact.html">
+      Contact
+     </a>
+    </nav>
+    <div class="mini-radio">
+     <div class="radio-screen">
+      <span class="frequency">
+       89.5 FM
+      </span>
+      <span class="station">
+       Pirate Radio
+      </span>
+     </div>
+     <img alt="Pirate Radio" class="radio-base" src="../assets/radio/radio-base.png"/>
+     <button class="dial volume-dial" title="Volume">
+      <span class="dial-rotator">
+       <img alt="" src="../assets/radio/radio-volume.webp"/>
+      </span>
+     </button>
+     <button class="dial tuning-dial" title="Tune station">
+      <span class="dial-rotator">
+       <img alt="" src="../assets/radio/radio-tuning.webp"/>
+      </span>
+     </button>
+    </div>
+   </div>
+  </header>
+  <main id="main-content" tabindex="-1" class="shell blog-post-shell">
+   <a class="btn blog-back-button" href="../blog.html">
+    ← Back to Bootleg.log
+   </a>
+   <header class="editorial-heading">
+    <div class="editorial-heading-copy">
+     <div class="editorial-kicker">
+      <img alt="" class="editorial-brandmark" src="../assets/blog/emerald/handheld.svg"/>
+      <span class="eyebrow">
+       RETRO GAMING / Bootleg.log
+      </span>
+     </div>
+     <h1>
+      Pokémon Emerald Deluxe: How I Modded a Real Cartridge
+     </h1>
+     <p class="blog-lead">
+      A DS Lite, an R4 and two very different Emerald carts. Here’s how I backed up my saves, got the old event tickets working, and built a version of Hoenn I could finish without trading.
+     </p>
+     <p class="editorial-meta">
+      By Oliver Lewis
+      <span>
+       ·
+      </span>
+      Updated
+      <time datetime="2026-12-09">
+       9 December 2026
+      </time>
+      <span>
+       ·
+      </span>
+      About 8 min read
+     </p>
+    </div>
+    <details class="post-toc" hidden="">
+     <summary class="window-bar">
+      <span aria-hidden="true" class="lights">
+       <span>
+       </span>
+       <span>
+       </span>
+       <span>
+       </span>
+      </span>
+      <span>
+       contents.exe
+       <span class="toc-label">
+        / In this article
+       </span>
+      </span>
+     </summary>
+     <ol data-article-toc="">
+     </ol>
+    </details>
+   </header>
+   <div class="blog-reading-grid">
+    <article class="panel blog-post">
+     <figure class="blog-hero-image">
+      <img alt="The lower screen of my DS showing GBA Backup Tool in Save Backup mode" fetchpriority="high" src="../assets/blog/emerald/ds-save-backup.webp"/>
+     </figure>
+     <div class="panel-content content-article">
+      <h2>Start with a backup, not a flash</h2>
+      <p>
+       I wanted a version of Emerald I could finish on one cartridge: catch the Pokémon I was missing,
+       visit the old event islands and grow berries even though my cart’s clock didn’t tick while it was off.
+       Before any of that, I had to work out where my two reproduction carts actually kept their saves.
+       Two carts with the same label turned out to need different recovery methods.
+      </p>
+      <aside class="post-note">
+       <strong>You can lose your progress.</strong>
+       <p>
+        Save Restore overwrites the cartridge’s save. Reflashing can overwrite the game and any save
+        stored inside the ROM. Label each cart and make two copies of every working backup before
+        writing anything. Charge the DS, leave both carts inserted while a write is running, and never
+        use your only working cartridge as a test board.
+       </p>
+      </aside>
+      <section class="editorial-split">
+       <div>
+        <h2>1. Set up the DS and R4</h2>
+        <p>
+         You need an original Nintendo DS or DS Lite with a GBA Slot 2, an R4-style Slot 1 card
+         with its working microSD and menu, and a computer to copy and inspect the files.
+         A DSi or 3DS has no GBA slot for this method.
+        </p>
+        <ol>
+         <li>Extract Rudolph’s <a href="https://www.gamebrew.org/wiki/GBA_Backup_Tool">GBA Backup Tool v0.21</a>.</li>
+         <li>Put <code>GBA_Backup_Tool.nds</code> and <code>GBA_Backup_Tool.ini</code> at the root of the R4 microSD, alongside the existing menu files. Keep the defaults for a first dump.</li>
+         <li>With the DS off, put the R4 in Slot 1 and Emerald in Slot 2. Start the R4 menu and open the tool. My R4 asked whether to create a save for the tool itself; <strong>X (Ignore)</strong> got me past that optional prompt.</li>
+        </ol>
+       </div>
+       <figure class="editorial-figure">
+        <a href="../assets/blog/emerald/r4-menu.webp">
+         <img alt="Original DS photo showing GBA Backup Tool v0.21 selected in the R4 menu" loading="lazy" src="../assets/blog/emerald/r4-menu.webp"/>
+        </a>
+        <figcaption>Launching the backup tool from my R4 menu.</figcaption>
+       </figure>
+      </section>
+      <section class="editorial-split">
+       <div>
+        <h2>2. Dump the save and check the cartridge</h2>
+        <ol>
+         <li>Save normally inside Emerald first, shut it down, and then launch the backup tool. If needed, press <strong>R</strong> to cycle to <strong>Save Backup</strong>. Press <strong>B</strong> to create a new file, then <strong>A (Run)</strong> to confirm.</li>
+         <li>Once the tool has finished, power off and copy the file from <code>GBA_Backup</code> on the microSD to your computer. A standard Emerald save is 131,072 bytes (128 KiB). Make a second dump without playing in between and check that the copies agree and load with the expected progress. Matching size alone does not mean the save is valid.</li>
+         <li>For a ROM backup, use <strong>R</strong> to switch to <strong>ROM Backup</strong> and use <strong>B</strong>, then <strong>A</strong> at the confirmation. Archive it separately as a <code>.gba</code>. Move old backups off the microSD first if you need to keep them: a new ROM dump can reuse an existing filename.</li>
+        </ol>
+       </div>
+       <figure class="editorial-figure">
+        <a href="../assets/blog/emerald/backup-confirm.webp">
+         <img alt="GBA Backup Tool in Save Backup mode, with A labelled Run on the confirmation screen" loading="lazy" src="../assets/blog/emerald/backup-confirm.webp"/>
+        </a>
+        <figcaption>My tool’s new-save backup confirmation. Check that the mode reads Save Backup, not Save Restore.</figcaption>
+       </figure>
+      </section>
+      <aside class="post-note">
+       <strong>Retail carts and reproductions are not interchangeable.</strong>
+       <p>
+        A working retail Emerald cart uses a separate save chip. The battery runs the real-time clock;
+        a dead battery alone does not erase that flash save. Some repro boards instead write save data
+        into the same flash that holds the game. Mine reported a 128 KiB save type, but the progress
+        I could recover was inside the ROM dump. The tool reported 32 MiB on my repro; the public patch needs a verified clean 16 MiB retail image. A repro’s readout is not a reason to trim it. If the save export is blank, fails to load, or does not
+        show your progress, stop before using Save Restore.
+       </p>
+      </aside>
+      <h2>3. Edit a copy and restore it only if it checks out</h2>
+      <ol>
+       <li>Copy the original <code>.sav</code> under a new name. Open the copy in <a href="https://github.com/kwsch/PKHeX">PKHeX</a> for items and other save data, or use <a href="https://github.com/suloku/wc-tool/releases">suloku’s Gen 3 Wonder Card Tool</a> for an event gift.</li>
+       <li>For a test event, open <strong>Official Event Distributor</strong>, select the matching game and language, and choose the AuroraTicket. Export the <strong>whole edited save</strong>, not an individual Pokémon file. Keep the untouched original on your computer and test another copy in an emulator with your unmodified dump first.</li>
+       <li>Only for a verified separate-save cart: put the edited <code>.sav</code> in <code>GBA_Backup</code>, launch the tool and press <strong>R</strong> until it shows <strong>Save Restore</strong>. Highlight the edited filename, press <strong>A</strong>, then confirm only when the prompt shows the right file. Do not press <strong>B</strong> in Save Restore; the tool uses it to initialise the save area.</li>
+       <li>Once the write finishes, boot Emerald, check <strong>Continue</strong>, and reclaim an injected gift from the delivery NPC if the selected event uses one. Save normally and check again after a full power-off.</li>
+      </ol>
+      <p>
+       A save edit changes your progress, items and event flags. It can’t add new encounter tables
+       or rewrite evolution rules. That needed a ROM patch.
+      </p>
+      <section class="editorial-split">
+       <div>
+        <h2>4. What happened with my reproduction carts</h2>
+        <p>
+         My ordinary save-restore route wasn’t reliable because the boards stored save data inside
+         the game flash. I dumped the full image, identified the flash with
+         <a href="https://gitlab.com/Fexean/gbabf">GBABF 1.2</a> and tested with a rollback image ready.
+         One cart detected as MSP128 and the other as Intel, despite both saying Emerald on the front.
+         Those are observations from my boards, not flash settings to copy for yours.
+        </p>
+        <ol>
+         <li>Dump the full board twice and compare the files. Store a verified recovery copy away from the microSD.</li>
+         <li>Use Detect Flash and check that the detected board, flash size and save method agree with the flasher documentation. A familiar label or game code does not guarantee a match.</li>
+         <li>Only use an image built for that same flash and save scheme. If the chip type or save layout is unknown, stop rather than picking a profile by trial and error.</li>
+         <li>After a supported write completes, use Compare cart to file. Then boot from Slot 2, save in-game, power off normally, and check Continue on the next boot before investing time in the run.</li>
+        </ol>
+        <p>
+         An earlier ticket test booted on the second cart. The other cart once lost its
+         <strong>Continue</strong> entry after a power interruption; I recovered an older save from a
+         full backup. If this happens to you, don’t start a new game or save over what’s left. Keep
+         the earlier backups and take a fresh dump before attempting a recovery.
+        </p>
+       </div>
+       <figure class="editorial-figure">
+        <a href="../assets/blog/emerald/tickets.webp">
+         <img alt="Emerald Key Items bag on the physical cart, showing Eon Ticket, MysticTicket and Old Sea Map" loading="lazy" src="../assets/blog/emerald/tickets.webp"/>
+        </a>
+        <figcaption>Tickets visible in the Bag after an earlier physical-cart test. This is not a screenshot of the downloadable patch.</figcaption>
+       </figure>
+      </section>
+      <h2>What Emerald Deluxe adds</h2>
+      <p>
+       I wanted Hoenn to stay recognisable during the day and give me a reason to come back to
+       familiar routes at night. This is a first playtest of that idea, not a difficulty overhaul.
+      </p>
+      <ul>
+       <li><strong>One-cart National Dex:</strong> 84 extra base species in the night pools, including all nine starters. Day encounters stay as they were. The included guide lists a route to each of the 386 species through encounters, evolution and events.</li>
+       <li><strong>No mandatory trading:</strong> 12 trade evolutions use a level or stone instead. Kadabra evolves at level 36; Machoke, Graveler and Haunter at level 37.</li>
+       <li><strong>More postgame to find:</strong> the Lilycove ferry attendant awards the Eon Ticket, AuroraTicket, MysticTicket and Old Sea Map after you become Champion. Nine extra rare level-50 legendary or mythical encounters open after the League.</li>
+       <li><strong>Berries and supplies:</strong> Slateport Market’s former doll seller stocks 42 standard berries, six evolution stones and a Soothe Bell.</li>
+       <li><strong>A clock tied to playtime:</strong> one minute of play advances the game clock by 12 minutes. Night runs from 18:00 to 05:59. Time pauses when the game is off, and there’s no extra night colour filter.</li>
+       <li><strong>More rematches:</strong> registered route trainers can start requesting rematches after the first badge. Gym Leader rematch rules stay the same.</li>
+      </ul>
+      <aside class="post-note">
+       <strong>Download: Emerald Deluxe v0.1 for standard saving</strong>
+       <p>
+        The ZIP contains a BPS patch, installation notes and the complete encounter CSV. It does
+        not contain the game ROM or my trainer’s save. The patch expects the unmodified 16 MiB
+        English Emerald BPEE revision 0 dump described in the README. It’s not the personalised
+        batteryless Cart 2 image and is not suitable for flashing to an unknown repro.
+       </p>
+       <p><a class="btn" download href="../downloads/Emerald-Deluxe-v0.1-Patch.zip">Download Emerald Deluxe v0.1 ZIP</a></p>
+      </aside>
+      <h2>Try the Deluxe patch without touching a cartridge</h2>
+      <ol>
+       <li>Unzip the download. Follow the included README and compare the SHA-256 of a clean dump from your own copy to the listed input hash.</li>
+       <li>Apply <code>Emerald-Deluxe-v0.1.bps</code> with <a href="https://www.marcrobledo.com/RomPatcher.js/">Rom Patcher JS</a> to a copy. If the patcher rejects the input, do not bypass the check. Keep the patched ROM separate from your original.</li>
+       <li>Open the patched file in <a href="https://mgba.io/">mGBA</a> under a new filename and choose <strong>New Game</strong>. Set the bedroom clock to 08:00 if you want night to arrive after about 50 minutes of play. Save in-game, close the emulator and reopen it to check that your new save persists.</li>
+      </ol>
+      <p>
+       This is an early playtest. A whole 386-species playthrough and physical save and reload
+       across different reproduction boards have not been verified.
+      </p>
+      <aside class="useful-links">
+       <strong>Tools and reading</strong>
+       <ul>
+        <li><a href="https://www.gamebrew.org/wiki/GBA_Backup_Tool">Rudolph’s GBA Backup Tool v0.21</a></li>
+        <li><a href="https://github.com/suloku/wc-tool">Gen 3 Wonder Card Tool</a> and <a href="https://github.com/kwsch/PKHeX">PKHeX</a></li>
+        <li><a href="https://github.com/pret/pokeemerald">pret’s Emerald disassembly and source reference</a></li>
+       </ul>
+      </aside>
+     </div>
+    </article>
+    <aside aria-label="Related reading" class="blog-related">
+     <div class="window-bar">
+      <span aria-hidden="true" class="lights">
+       <span>
+       </span>
+       <span>
+       </span>
+       <span>
+       </span>
+      </span>
+      read_next.exe
+     </div>
+     <span class="eyebrow">
+      Keep exploring
+     </span>
+     <h2>
+      More from Bootleg.log
+     </h2>
+     <a class="related-post" href="jellyfin-home-server.html">
+      <img alt="Jellyfin’s official movie library interface" loading="lazy" src="../assets/blog/photos/jellyfin-library.webp"/>
+      <span>
+       Jellyfin: turning my Linux tower into a home media server
+      </span>
+     </a>
+     <a class="related-post" href="linux-terminal.html">
+      <img alt="" loading="lazy" src="../assets/project-media/Raspberry%20Pi%20Project/Connecting%20To%20Pi%20Via%20Terminal.png"/>
+      <span>
+       Linux terminal walkthrough: commands I actually found useful
+      </span>
+     </a>
+     <a class="related-post" href="starting-youtube.html">
+      <img alt="" loading="lazy" src="../assets/blog/youtube/studio-dashboard.png"/>
+      <span>
+       How to start a YouTube channel with the equipment you already have
+      </span>
+     </a>
+     <a class="btn" href="../blog.html">
+      All articles →
+     </a>
+    </aside>
+   </div>
+   <nav aria-label="Article navigation" class="post-navigation">
+    <a class="btn" href="../blog.html">
+     ← All articles
+    </a>
+    <a class="btn" href="../projects.html">
+     Explore the projects →
+    </a>
+   </nav>
+  </main>
+  <footer class="shell footer">
+   <div class="footer-left">
+    <a class="footer-support" href="https://buymeacoffee.com/supportweb" rel="noopener noreferrer" target="_blank">
+     <svg aria-hidden="true" class="footer-coffee-icon" focusable="false" viewbox="0 0 32 32">
+      <path d="M7 12h16v9a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6Z" fill="currentColor">
+      </path>
+      <path d="M23 14h2a4 4 0 0 1 0 8h-2M5 29h21M11 3v5M16 2v5M21 3v5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5">
+      </path>
+     </svg>
+     <span class="footer-support-copy">
+      <strong>
+       Buy me a coffee
+      </strong>
+      <small>
+       Thanks for supporting my work ♥
+      </small>
+     </span>
+    </a>
+    <span class="footer-time">
+     <span>
+      LOCAL TIME
+     </span>
+     <time id="local-clock">
+     </time>
+    </span>
+   </div>
+   <span class="footer-status">
+    <span aria-hidden="true" class="footer-online-dot">
+    </span>
+    SYSTEM ONLINE
+   </span>
+  </footer>
+  <script src="../js/gallery-data.js?v=boots-chat-3">
+  </script>
+  <script src="../js/image-viewer.js?v=2" defer></script>
+  <script src="../js/app.js?v=image-viewer-2">
+  </script>
+  <script src="../js/radio-data.js">
+  </script>
+  <script src="../js/radio-player.js?v=receiver-3">
+  </script>
+  <script defer="" src="../js/blog-enhancements.js?v=editorial-7">
+  </script>
+ </body>
+</html>

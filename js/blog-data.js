@@ -1,5 +1,14 @@
 window.BOOTLEG_BLOG_POSTS = [
   {
+    "title": "Pokémon Emerald Deluxe: How I Modded a Real Cartridge",
+    "date": "2026-12-09",
+    "category": "Guides",
+    "excerpt": "Backing up an Emerald save with a DS and R4, checking a repro cartridge, and trying my Deluxe patch on a fresh save.",
+    "href": "blog-pages/pokemon-emerald-deluxe.html",
+    "image": "assets/blog/emerald/ds-save-backup.webp",
+    "icon": "LOG"
+  },
+  {
     "title": "What is vibe coding? From quick prototype to a site you can maintain",
     "date": "2026-12-03",
     "updated": "2026-12-03",

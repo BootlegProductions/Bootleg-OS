@@ -2,6 +2,14 @@
 
 A quick, newest-first record of site updates. The [README](README.md) explains what Bootleg OS is and how to maintain it.
 
+## 2026-12-09
+
+- **Pixel Studio and Background Remover:** Rebuilt both around the canvas with compact, icon-led toolbars and phone-friendly controls. Use a brush, eraser, line, rectangle, ellipse or a connected-area fill that stops at closed boundaries.
+- **Pixel Studio:** Kept layers, frame selection and movement, plus PNG, ZIP and GIF exports. Canvas settings and RGB sliders are tucked away until needed.
+- **Background Remover:** Kept Auto Cutout and full-size transparent PNG exports. Colour key, line-aware erase and fringe cleanup are grouped under Cleanup tools.
+- **Bootleg.log:** Added an illustrated Pokémon Emerald cartridge backup and modding walkthrough, with the emulator-first Emerald Deluxe BPS patch ZIP, install notes and encounter guide.
+- **About:** Replaced the short bio with Oliver’s story, from the family repair bench and salvaged electronics to drawing, web design and Bootleg OS.
+
 ## 2026-12-08
 
 - **Boots:** Swipe the helper down or use the arrow to tuck her away. Her head and hands stay visible; tap or swipe up to bring her back. Your choice carries between pages.

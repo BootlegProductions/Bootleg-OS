@@ -1,0 +1,336 @@
+/* The two editors share a small, bevelled drawing desk. Site chrome is unchanged. */
+.editor-desk {
+    min-width: 0;
+    background: #252944;
+}
+
+.editor-drawing-desk {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    min-height: 0;
+}
+
+.editor-viewport {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.editor-toolbox {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 4px;
+    padding: 6px;
+    background: #242746;
+    border-right: 1px solid #657091;
+}
+
+.editor-desk .editor-icon {
+    display: inline-grid;
+    place-content: center;
+    min-width: 0;
+    min-height: 37px;
+    padding: 3px;
+    border: 1px solid #7484a3;
+    border-top-color: #a9bfd0;
+    border-left-color: #a9bfd0;
+    border-radius: 3px;
+    background: #414d71;
+    box-shadow: inset -1px -1px #252940;
+    color: #f9f4fb;
+    cursor: pointer;
+}
+
+.editor-desk .editor-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.editor-icon:hover:not(:disabled) {
+    background: #505e83;
+}
+
+.editor-desk .editor-icon[aria-pressed="true"] {
+    background: #a1e5cf;
+    color: #171e36;
+    border-color: #80b5a9 #c7f2e4 #c7f2e4 #80b5a9;
+    box-shadow: inset 1px 1px #497b77;
+}
+
+.editor-desk .editor-icon:focus-visible {
+    outline: 2px solid #ffe1a3;
+    outline-offset: 2px;
+}
+
+.editor-desk .editor-icon:disabled {
+    opacity: .46;
+    cursor: default;
+}
+
+.editor-optionbar,
+.pixel-colour-strip,
+.editor-menubar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 12px;
+}
+
+.editor-optionbar {
+    min-height: 38px;
+    padding: 5px 10px;
+    border-bottom: 1px solid #657091;
+    font-size: .76rem;
+    color: #f5deef;
+}
+
+.editor-optionbar > strong {
+    color: #a1e5cf;
+}
+
+.editor-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.editor-field[hidden] {
+    display: none;
+}
+
+.editor-field input[type="range"] {
+    width: clamp(56px, 14vw, 105px);
+    margin: 0;
+    accent-color: #a1e5cf;
+}
+
+.editor-field input[type="color"] {
+    width: 32px;
+    height: 27px;
+    padding: 1px;
+    cursor: pointer;
+}
+
+/* Pixel Studio */
+.pixel-studio-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(195px, 225px);
+    gap: 10px;
+}
+
+.pixel-studio-layout .pixel-stage-panel {
+    display: block;
+}
+
+.pixel-studio-layout .pixel-main-bar {
+    min-height: 36px;
+    padding: 6px 10px;
+    border-bottom: 1px solid #657091;
+}
+
+.pixel-studio-layout .pixel-canvas-shell {
+    min-height: min(48vh, 400px);
+    max-height: min(60vh, 650px);
+    padding: 9px;
+    background: #626c83;
+}
+
+.pixel-studio-layout #pixel-canvas {
+    background-color: #e0e2e8;
+    background-image: conic-gradient(#c5cad5 25%, #e0e2e8 0 50%, #c5cad5 0 75%, #e0e2e8 0);
+    background-size: 16px 16px;
+}
+
+.pixel-canvas-shell[data-pan="true"] {
+    cursor: grab;
+    touch-action: pan-x pan-y;
+}
+
+.pixel-canvas-shell[data-panning="true"] {
+    cursor: grabbing;
+}
+
+.pixel-canvas-shell[data-pan="true"] canvas {
+    pointer-events: none;
+}
+
+.pixel-colour-strip {
+    padding: 7px 10px;
+    border-top: 1px solid #657091;
+    border-bottom: 1px solid #657091;
+    font-size: .76rem;
+}
+
+.pixel-colour-strip .pixel-drawing-colour {
+    flex-basis: 145px;
+}
+
+.pixel-colour-strip .pixel-palette {
+    order: 5;
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 3px;
+}
+
+.pixel-colour-strip .pixel-palette button {
+    width: 25px;
+    min-height: 25px;
+    border-radius: 2px;
+}
+
+.pixel-canvas-options,
+.editor-help {
+    padding: 6px 10px;
+    font-size: .8rem;
+}
+
+.pixel-canvas-options > summary,
+.editor-help > summary,
+.image-inspector > summary {
+    color: #aeeaf0;
+    cursor: pointer;
+}
+
+.pixel-canvas-options .pixel-canvas-toolbar {
+    margin-top: 6px;
+}
+
+/* Background Remover */
+.image-tools-page .image-editor {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, auto) auto;
+    gap: 10px;
+    height: auto;
+    min-height: 0;
+}
+
+.image-tools-page .image-filebar {
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+}
+
+.image-filebar .file-drop {
+    max-width: none;
+    min-width: 195px;
+    padding: 5px 8px;
+}
+
+.image-filebar .file-drop input {
+    max-width: 100%;
+}
+
+.image-filebar .btn {
+    min-height: 39px;
+    padding: 5px 10px;
+}
+
+.image-tools-page .image-stage,
+.image-tools-page .image-inspector {
+    grid-column: 1;
+    grid-row: auto;
+    height: auto;
+    max-height: none;
+}
+
+.image-stage .image-history .editor-icon {
+    width: 34px;
+}
+
+.image-tools-page .image-canvas-wrap {
+    height: clamp(245px, 53dvh, 650px);
+    min-height: 0;
+    flex: none;
+}
+
+.image-inspector > summary,
+.inspector-footer {
+    padding: 8px 12px;
+}
+
+/* Put drawing tools above the canvas on a phone, not below a big settings panel. */
+@media (max-width: 760px) {
+    .editor-drawing-desk,
+    .pixel-studio-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .editor-toolbox {
+        grid-template-columns: repeat(4, minmax(44px, 1fr));
+        border-right: none;
+        border-bottom: 1px solid #657091;
+    }
+
+    .editor-desk .editor-icon {
+        min-height: 44px;
+    }
+
+    .pixel-studio-layout .editor-toolbox {
+        grid-template-columns: repeat(5, minmax(44px, 1fr));
+    }
+
+    .pixel-studio-layout .pixel-stage-panel,
+    .pixel-studio-layout .pixel-animation-panel {
+        grid-row: auto;
+    }
+
+    .pixel-studio-layout .pixel-canvas-shell,
+    .image-tools-page .image-canvas-wrap {
+        min-height: 190px;
+        max-height: min(52svh, 420px);
+    }
+
+    .pixel-colour-strip .pixel-palette button {
+        width: 30px;
+        min-height: 30px;
+    }
+}
+
+.pixel-colour-strip .editor-field select {
+    min-height: 31px;
+    padding-block: 3px;
+}
+
+.pixel-studio-layout .pixel-timeline-head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+}
+
+.pixel-timeline-head .pixel-animation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.pixel-timeline-head .pixel-animation-actions button {
+    width: auto;
+    min-height: 34px;
+    padding: 4px 8px;
+    font-size: .75rem;
+}
+
+.pixel-timeline-head .pixel-fps {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.pixel-timeline-head .pixel-fps input {
+    width: 65px;
+    accent-color: #a1e5cf;
+}
+
+@media (max-width: 760px) {
+    .pixel-timeline-head .pixel-animation-actions button {
+        min-height: 44px;
+    }
+}

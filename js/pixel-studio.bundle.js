@@ -2388,6 +2388,68 @@
     return files;
   }
 
+  // ../../js/editor-paint.mjs
+  function floodRegion(width, height, x2, y, matches, replace) {
+    if (x2 < 0 || x2 >= width || y < 0 || y >= height || !matches(y * width + x2)) return 0;
+    const pending = [y * width + x2];
+    let count = 0;
+    while (pending.length) {
+      const seed = pending.pop();
+      if (!matches(seed)) continue;
+      const row = Math.floor(seed / width);
+      const start = row * width;
+      let left = seed;
+      let right = seed;
+      while (left > start && matches(left - 1)) left--;
+      while (right + 1 < start + width && matches(right + 1)) right++;
+      let above = false;
+      let below = false;
+      for (let index = left; index <= right; index++) {
+        replace(index);
+        count++;
+        const matchAbove = row > 0 && matches(index - width);
+        const matchBelow = row + 1 < height && matches(index + width);
+        if (matchAbove && !above) pending.push(index - width);
+        if (matchBelow && !below) pending.push(index + width);
+        above = matchAbove;
+        below = matchBelow;
+      }
+    }
+    return count;
+  }
+  var SHAPE_TOOLS = ["line", "rectangle", "ellipse"];
+  function plotPixelShape(tool, from, to, plot) {
+    const segment = (a, b) => {
+      const steps = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y), 1);
+      for (let i2 = 0; i2 <= steps; i2++) {
+        plot(Math.round(a.x + (b.x - a.x) * i2 / steps), Math.round(a.y + (b.y - a.y) * i2 / steps));
+      }
+    };
+    if (tool === "line" || from.x === to.x || from.y === to.y) {
+      segment(from, to);
+    } else if (tool === "rectangle") {
+      const top = { x: to.x, y: from.y };
+      const bottom = { x: from.x, y: to.y };
+      segment(from, top);
+      segment(top, to);
+      segment(to, bottom);
+      segment(bottom, from);
+    } else if (tool === "ellipse") {
+      const rx = Math.abs(to.x - from.x) / 2;
+      const ry = Math.abs(to.y - from.y) / 2;
+      const cx = (from.x + to.x) / 2;
+      const cy = (from.y + to.y) / 2;
+      const steps = Math.ceil(2 * Math.PI * Math.max(rx, ry));
+      let previous = { x: Math.round(cx + rx), y: Math.round(cy) };
+      for (let i2 = 1; i2 <= steps; i2++) {
+        const angle = i2 * 2 * Math.PI / steps;
+        const next = { x: Math.round(cx + rx * Math.cos(angle)), y: Math.round(cy + ry * Math.sin(angle)) };
+        segment(previous, next);
+        previous = next;
+      }
+    }
+  }
+
   // ../../js/brush-geometry.js
   function pixelBrushBounds(x2, y, size, width, height = size) {
     const offset = Math.floor((width - 1) / 2);
@@ -2573,6 +2635,7 @@
     let selection = null;
     let selectionGesture = null;
     let activePointer = null;
+    let shapeGesture = null;
     const selectionControls = $("pixel-selection-controls");
     const nudgeButtons = [...document.querySelectorAll("[data-pixel-nudge]")];
     const shell = $("pixel-canvas-shell"), brushPreview = document.createElement("div");
@@ -2717,7 +2780,6 @@
       const cell = canvas.width / size;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const bg = backgroundColour();
-      $("pixel-canvas-shell").style.backgroundColor = bg || "#cbd3e0";
       if (bg) {
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -2731,7 +2793,8 @@
         }
       }
       const frame = frames[current];
-      const preview = selectionGesture?.preview;
+      const shapePreview = shapeGesture?.frame === frame && shapeGesture.layer === layer ? shapeGesture : null;
+      const preview = selectionGesture?.preview || shapePreview;
       const displayedFrame = preview ? {
         ...frame,
         layers: frame.layers.map((item, index) => index === layer ? {
@@ -2829,30 +2892,48 @@
       const rect = canvas.getBoundingClientRect();
       return { x: Math.min(size - 1, Math.max(0, Math.floor((e.clientX - rect.left) / rect.width * size))), y: Math.min(height - 1, Math.max(0, Math.floor((e.clientY - rect.top) / rect.height * height))) };
     }
-    function paint(x2, y) {
-      const arr = frames[current].layers[layer].pixels, bounds = pixelBrushBounds(x2, y, size, +$("pixel-brush").value, height);
-      for (let py = bounds.top; py < bounds.bottom; py++) for (let px = bounds.left; px < bounds.right; px++) arr[py * size + px] = tool === "eraser" ? 0 : colour;
+    function stamp(pixels, x2, y, value, width) {
+      const bounds = pixelBrushBounds(x2, y, size, width, height);
+      for (let py = bounds.top; py < bounds.bottom; py++) {
+        for (let px = bounds.left; px < bounds.right; px++) pixels[py * size + px] = value;
+      }
+    }
+    function paintStroke(from, to) {
+      const pixels = frames[current].layers[layer].pixels;
+      const width = +$("pixel-brush").value;
+      const value = tool === "eraser" ? 0 : colour;
+      plotPixelShape("line", from, to, (x2, y) => stamp(pixels, x2, y, value, width));
       draw();
     }
-    function line(a, b) {
-      const steps = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y), 1);
-      for (let i2 = 0; i2 <= steps; i2++) paint(Math.round(a.x + (b.x - a.x) * i2 / steps), Math.round(a.y + (b.y - a.y) * i2 / steps));
+    function previewShape(to) {
+      const { pixels, from, width, value, mode } = shapeGesture;
+      pixels.set(frames[current].layers[layer].pixels);
+      plotPixelShape(mode, from, to, (x2, y) => stamp(pixels, x2, y, value, width));
+      draw();
     }
     function flood(x2, y) {
-      const arr = frames[current].layers[layer].pixels, old = arr[y * size + x2], value = colour;
-      if (old === value) return;
-      checkpoint();
-      const stack = [y * size + x2];
-      while (stack.length) {
-        const i2 = stack.pop();
-        if (arr[i2] !== old) continue;
-        arr[i2] = value;
-        const px = i2 % size, py = Math.floor(i2 / size);
-        if (px > 0) stack.push(i2 - 1);
-        if (px < size - 1) stack.push(i2 + 1);
-        if (py > 0) stack.push(i2 - size);
-        if (py < height - 1) stack.push(i2 + size);
+      const frame = frames[current];
+      const pixels = frame.layers[layer].pixels;
+      const seed = y * size + x2;
+      if (!frame.layers[layer].visible) {
+        $("pixel-status").textContent = "Show this layer before filling it.";
+        return;
       }
+      const visible = composite(frame);
+      const target = visible[seed];
+      const layerValue = pixels[seed];
+      if (layerValue === colour) return;
+      checkpoint();
+      floodRegion(
+        size,
+        height,
+        x2,
+        y,
+        (index) => visible[index] === target && pixels[index] === layerValue,
+        (index) => {
+          pixels[index] = colour;
+        }
+      );
       draw();
     }
     function pick(x2, y) {
@@ -2947,10 +3028,23 @@
         updateSelectionGesture(p);
         return;
       }
+      if (SHAPE_TOOLS.includes(tool)) {
+        shapeGesture = {
+          from: p,
+          pixels: new Uint32Array(size * height),
+          mode: tool,
+          width: +$("pixel-brush").value,
+          value: colour,
+          frame: frames[current],
+          layer
+        };
+        previewShape(p);
+        return;
+      }
       checkpoint();
       drawing = true;
       previous = p;
-      paint(p.x, p.y);
+      paintStroke(p, p);
     });
     canvas.addEventListener("pointermove", (event) => {
       updateBrushPreview(event);
@@ -2959,8 +3053,10 @@
       if (activePointer !== event.pointerId) return;
       if (selectionGesture) {
         updateSelectionGesture(p);
+      } else if (shapeGesture && shapeGesture.frame === frames[current] && shapeGesture.layer === layer) {
+        previewShape(p);
       } else if (drawing) {
-        line(previous, p);
+        paintStroke(previous, p);
         previous = p;
       }
     });
@@ -2975,6 +3071,14 @@
         }
         selectionGesture = null;
       }
+      if (shapeGesture) {
+        if (!cancelled && shapeGesture.frame === frames[current] && shapeGesture.layer === layer) {
+          previewShape(point(event));
+          checkpoint();
+          frames[current].layers[layer].pixels.set(shapeGesture.pixels);
+        }
+        shapeGesture = null;
+      }
       activePointer = null;
       drawing = false;
       update();
@@ -2983,9 +3087,13 @@
     canvas.addEventListener("pointercancel", (event) => finishPointer(event, true));
     canvas.addEventListener("lostpointercapture", (event) => finishPointer(event, true));
     function selectTool(nextTool) {
+      if (activePointer !== null) return;
       tool = nextTool;
+      const activeTool = [...document.querySelectorAll("[data-pixel-tool]")].find((button) => button.dataset.pixelTool === tool);
+      $("pixel-active-tool").textContent = activeTool.getAttribute("aria-label");
+      $("pixel-brush-field").hidden = !["pencil", "eraser", ...SHAPE_TOOLS].includes(tool);
       canvas.dataset.tool = tool;
-      if (tool === "select" && shell.dataset.pan === "true") $("pixel-pan").click();
+      if (shell.dataset.pan === "true") $("pixel-pan").click();
       document.querySelectorAll("[data-pixel-tool]").forEach((button) => {
         const active = button.dataset.pixelTool === tool;
         button.classList.toggle("is-active", active);

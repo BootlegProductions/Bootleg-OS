@@ -1,3 +1,4 @@
+import {fillRgba, SHAPE_TOOLS, strokeImageShape} from './editor-paint.mjs?v=1';
 import {clampZoom, fitZoom, wheelZoom} from './image-viewport.mjs?v=1';
 import {eraseSelected} from './line-erase.mjs?v=1';
 // Bootleg OS Image Tools. Edits are made on a real RGBA canvas; checkerboard is preview only.
@@ -18,12 +19,17 @@ import {eraseSelected} from './line-erase.mjs?v=1';
   let original = null, originalFile = null, fileName = 'cutout', working = null, brush = 'erase';
   let picking = false, drawing = false, lastPoint = null, busy = false, generation = 0;
   const history = [], future = [];
+  let drawingPointer = null;
+  let shapeGesture = null;
   let lineMode = false, selection = null, lineSeed = null, selectionWorker = null, selectionRequest = 0;
   const setStatus = value => { status.textContent = value; };
-  const controls = ['auto-remove','key-remove','download-png','reset-edit','clean-white-fringe','line-select','pick-colour'];
+  const controls = ['auto-remove','key-remove','download-png','reset-edit','clean-white-fringe','line-select','pick-colour','pan-tool'];
   function enable(loaded) {
-    controls.forEach(id => $(id).disabled = !loaded || busy);
-    $('bg-input').disabled = busy;
+    controls.forEach(id => $(id).disabled = !loaded || busy || drawing);
+    document.querySelectorAll('[data-brush]').forEach(button => {
+      button.disabled = !loaded || busy || drawing;
+    });
+    $('bg-input').disabled = busy || drawing;
     $('undo-edit').disabled = busy || !history.length;
     $('redo-edit').disabled = busy || !future.length;
     $('line-apply').disabled = busy || !selection;
@@ -52,13 +58,15 @@ import {eraseSelected} from './line-erase.mjs?v=1';
     if (!working) return;
     clearSelection(false);
     history.push(new ImageData(new Uint8ClampedArray(working.data), canvas.width, canvas.height));
-    if (history.length > 8) history.shift();
+    // Keep at least one undo, but don't retain many full-resolution phone photos.
+    const limit = Math.max(1, Math.min(8, Math.floor(96 * 1024 * 1024 / working.data.byteLength)));
+    while (history.length > limit) history.shift();
     future.length = 0; enable(true);
   }
   function setBusy(value) { busy = value; enable(!!working); updateBrushPreview(); }
   function coords(event) { const r = canvas.getBoundingClientRect(); return {x:(event.clientX-r.left)*canvas.width/r.width,y:(event.clientY-r.top)*canvas.height/r.height}; }
   async function openFile(file) {
-    if (busy) { setStatus('Let the current operation finish before opening another image.'); return; }
+    if (busy || drawing) { setStatus('Let the current edit finish before opening another image.'); return; }
     if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) { setStatus('Choose a PNG, JPG or WebP image.'); return; }
     const id = ++generation;
     try {
@@ -122,7 +130,7 @@ import {eraseSelected} from './line-erase.mjs?v=1';
     wrap.dataset.pan = String(handMode || spaceDown); $('pan-tool').setAttribute('aria-pressed', String(handMode));
     updateBrushPreview();
   }
-  $('pan-tool').addEventListener('click', () => {handMode = !handMode; panCursor();});
+  $('pan-tool').addEventListener('click', () => {handMode = !handMode; panCursor(); syncLineMode();});
   document.addEventListener('keydown', e => {
     if (e.code === 'Space' && !e.target.matches('input,textarea,button,[contenteditable=true]') && document.activeElement?.closest('.image-editor')) {
       e.preventDefault(); spaceDown = true; panCursor();
@@ -155,7 +163,7 @@ import {eraseSelected} from './line-erase.mjs?v=1';
   let hoverPoint = null;
   function updateBrushPreview(event) {
     if (event) hoverPoint = { x:event.clientX, y:event.clientY, type:event.pointerType };
-    if (!hoverPoint || hoverPoint.type === 'touch' || !working || busy || picking || lineMode || handMode || spaceDown || pan) { brushPreview.hidden = true; return; }
+    if (!hoverPoint || hoverPoint.type === 'touch' || !working || busy || picking || lineMode || handMode || spaceDown || pan || brush === 'fill' || SHAPE_TOOLS.includes(brush)) { brushPreview.hidden = true; return; }
     const rect = canvas.getBoundingClientRect(), parent = wrap.getBoundingClientRect();
     if (hoverPoint.x < rect.left || hoverPoint.x >= rect.right || hoverPoint.y < rect.top || hoverPoint.y >= rect.bottom) { brushPreview.hidden = true; return; }
     brushPreview.hidden = false; brushPreview.dataset.mode = brush;
@@ -175,16 +183,16 @@ import {eraseSelected} from './line-erase.mjs?v=1';
   $('key-tolerance').addEventListener('input', e => $('key-tolerance-value').value = e.target.value);
   $('brush-size').addEventListener('input', e => { $('brush-size-value').value = e.target.value; updateBrushPreview(); });
   document.querySelectorAll('[data-brush]').forEach(button => button.addEventListener('click', () => {
-    if (busy) return;
+    if (busy || drawing) return;
+    brush = button.dataset.brush;
     handMode = false; panCursor(); lineMode = false; picking = false; clearSelection(); syncLineMode();
-    brush = button.dataset.brush; updateBrushPreview();
-    document.querySelectorAll('[data-brush]').forEach(b => b.classList.toggle('is-active', b === button));
+    setStatus(brush === 'fill' ? 'Click inside a closed area to fill it. Open gaps can leak.' : button.title + ' selected.');
   }));
   document.querySelectorAll('[data-preview]').forEach(button => button.addEventListener('click', () => {
     wrap.dataset.preview = button.dataset.preview;
     document.querySelectorAll('[data-preview]').forEach(b => b.classList.toggle('is-active', b === button));
   }));
-  $('pick-colour').addEventListener('click', () => { if (!working || busy) return; lineMode = false; clearSelection(); syncLineMode(); handMode = false; panCursor(); picking = true; updateBrushPreview(); setStatus('Click the background colour in the image.'); });
+  $('pick-colour').addEventListener('click', () => { if (!working || busy) return; lineMode = false; clearSelection(); syncLineMode(); handMode = false; panCursor(); picking = true; syncLineMode(); setStatus('Click the background colour in the image.'); });
   $('key-remove').addEventListener('click', () => {
     if (!working || busy) return;
     snapshot(); const target = $('key-colour').value.match(/[0-9a-f]{2}/gi).map(n=>parseInt(n,16));
@@ -308,7 +316,16 @@ import {eraseSelected} from './line-erase.mjs?v=1';
   function syncLineMode() {
     $('line-select').setAttribute('aria-pressed', String(lineMode));
     wrap.dataset.tool = lineMode ? 'line' : 'brush';
-    document.querySelectorAll('[data-brush]').forEach(b => b.classList.toggle('is-active', !lineMode && b.dataset.brush === brush));
+    document.querySelectorAll('[data-brush]').forEach(button => {
+      const active = !lineMode && !picking && !handMode && button.dataset.brush === brush;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    const selected = document.querySelector('[data-brush="' + brush + '"]');
+    $('image-active-tool').textContent = lineMode ? 'Select spill' : picking ? 'Pick background' : handMode ? 'Pan' : selected.title;
+    $('image-fill-field').hidden = brush !== 'fill' || lineMode || handMode || picking;
+    $('image-paint-colour').hidden = !['paint', 'fill', ...SHAPE_TOOLS].includes(brush) || lineMode || handMode || picking;
+    $('image-brush-field').hidden = brush === 'fill' || lineMode || handMode || picking;
     updateBrushPreview();
   }
   function previewLineRegion(point) {
@@ -368,31 +385,150 @@ import {eraseSelected} from './line-erase.mjs?v=1';
     if (selectionWorker) { selectionWorker.terminate(); selectionWorker = null; setBusy(false); }
     clearSelection(); setStatus('Selection cancelled. Your image is unchanged.');
   });
-  function dab(from,to) {
-    const radius=+$('brush-size').value/2, pixels=working.data, source=original.data;
-    const length=Math.hypot(to.x-from.x,to.y-from.y), steps=Math.max(1,Math.ceil(length/(radius*.4)));
-    for(let s=0;s<=steps;s++) {
-      const x=from.x+(to.x-from.x)*s/steps, y=from.y+(to.y-from.y)*s/steps;
-      for(let py=Math.max(0,Math.floor(y-radius));py<Math.min(canvas.height,Math.ceil(y+radius));py++)
-        for(let px=Math.max(0,Math.floor(x-radius));px<Math.min(canvas.width,Math.ceil(x+radius));px++) {
-          if((px-x)**2+(py-y)**2>radius*radius)continue;
-          const i=(py*canvas.width+px)*4;
-          if(brush==='erase') pixels[i+3]=0;
-          else { pixels[i]=source[i];pixels[i+1]=source[i+1];pixels[i+2]=source[i+2];pixels[i+3]=source[i+3]; }
+  function paintColour() {
+    return $('image-ink').value.match(/[0-9a-f]{2}/gi).map(channel => parseInt(channel, 16)).concat(255);
+  }
+
+  function dab(from, to) {
+    const radius = +$('brush-size').value / 2;
+    const pixels = working.data;
+    const source = original.data;
+    const ink = brush === 'paint' ? paintColour() : null;
+    const length = Math.hypot(to.x - from.x, to.y - from.y);
+    const steps = Math.max(1, Math.ceil(length / (radius * .4)));
+
+    for (let step = 0; step <= steps; step++) {
+      const x = from.x + (to.x - from.x) * step / steps;
+      const y = from.y + (to.y - from.y) * step / steps;
+      for (let py = Math.max(0, Math.floor(y - radius)); py < Math.min(canvas.height, Math.ceil(y + radius)); py++) {
+        for (let px = Math.max(0, Math.floor(x - radius)); px < Math.min(canvas.width, Math.ceil(x + radius)); px++) {
+          if ((px + .5 - x) ** 2 + (py + .5 - y) ** 2 > radius * radius) continue;
+          const index = (py * canvas.width + px) * 4;
+          if (brush === 'erase') {
+            pixels[index + 3] = 0;
+          } else if (ink) {
+            pixels.set(ink, index);
+          } else {
+            for (let channel = 0; channel < 4; channel++) pixels[index + channel] = source[index + channel];
+          }
         }
+      }
     }
     render();
   }
-  canvas.addEventListener('pointerdown', e => {
-    if(!working || busy || drawing || e.button !== 0)return;
-    updateBrushPreview(e); e.preventDefault(); canvas.focus({preventScroll:true}); const p=coords(e);
-    if(picking){ const i=(Math.min(canvas.height-1,Math.floor(p.y))*canvas.width+Math.min(canvas.width-1,Math.floor(p.x)))*4; $('key-colour').value='#'+Array.from(working.data.slice(i,i+3),n=>n.toString(16).padStart(2,'0')).join(''); picking=false;setStatus('Background colour selected. Adjust tolerance, then remove colour.');return; }
-    if (lineMode) { previewLineRegion(p); return; }
-    snapshot(); drawing=true;lastPoint=p;canvas.setPointerCapture(e.pointerId);dab(p,p);
+
+  function stampShape(to) {
+    render();
+    const {mode, from, colour, width} = shapeGesture;
+    strokeImageShape(ctx, mode, from, to, colour, width);
+  }
+
+  function commitShape(to) {
+    // Read back only the stroke bounds. Preserve hidden and translucent RGB
+    // elsewhere instead of round-tripping the entire original through Canvas.
+    const {from, width} = shapeGesture;
+    const margin = Math.ceil(width / 2) + 2;
+    const left = Math.max(0, Math.floor(Math.min(from.x, to.x) - margin));
+    const right = Math.min(canvas.width, Math.ceil(Math.max(from.x, to.x) + margin));
+    const top = Math.max(0, Math.floor(Math.min(from.y, to.y) - margin));
+    const bottom = Math.min(canvas.height, Math.ceil(Math.max(from.y, to.y) + margin));
+    const area = ctx.getImageData(left, top, right - left, bottom - top);
+    const stride = area.width * 4;
+    for (let row = 0; row < area.height; row++) {
+      working.data.set(area.data.subarray(row * stride, (row + 1) * stride),
+        ((top + row) * canvas.width + left) * 4);
+    }
+  }
+
+  function fillAt(point) {
+    snapshot();
+    const count = fillRgba(working.data, canvas.width, canvas.height,
+      Math.floor(point.x), Math.floor(point.y), paintColour(), +$('image-fill-tolerance').value);
+    render();
+    setStatus(count ? 'Connected area filled.' : 'That area is already this colour.');
+  }
+
+  $('image-fill-tolerance').addEventListener('input', event => {
+    $('image-fill-tolerance-value').value = event.target.value;
   });
-  canvas.addEventListener('pointermove',e=>{updateBrushPreview(e);if(!drawing)return;const p=coords(e);dab(lastPoint,p);lastPoint=p;});
-  function stop(){drawing=false;lastPoint=null;}
-  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
+
+  canvas.addEventListener('pointerdown', event => {
+    if (!working || busy || drawing || event.button !== 0) return;
+    updateBrushPreview(event);
+    event.preventDefault();
+    canvas.focus({preventScroll: true});
+    const point = coords(event);
+
+    if (picking) {
+      const x = Math.min(canvas.width - 1, Math.max(0, Math.floor(point.x)));
+      const y = Math.min(canvas.height - 1, Math.max(0, Math.floor(point.y)));
+      const index = (y * canvas.width + x) * 4;
+      $('key-colour').value = '#' + Array.from(working.data.slice(index, index + 3),
+        number => number.toString(16).padStart(2, '0')).join('');
+      picking = false;
+      syncLineMode();
+      setStatus('Background colour selected. Adjust tolerance, then remove colour.');
+      return;
+    }
+
+    if (lineMode) {
+      previewLineRegion(point);
+      return;
+    }
+    if (brush === 'fill') {
+      fillAt(point);
+      return;
+    }
+
+    clearSelection(false);
+    drawing = true;
+    drawingPointer = event.pointerId;
+    canvas.setPointerCapture(event.pointerId);
+    enable(true);
+    lastPoint = point;
+    if (SHAPE_TOOLS.includes(brush)) {
+      shapeGesture = {mode: brush, from: point, colour: $('image-ink').value, width: +$('brush-size').value};
+      stampShape(point);
+    } else {
+      snapshot();
+      dab(point, point);
+    }
+  });
+
+  canvas.addEventListener('pointermove', event => {
+    updateBrushPreview(event);
+    if (drawingPointer !== event.pointerId) return;
+    const point = coords(event);
+    if (shapeGesture) {
+      stampShape(point);
+    } else {
+      dab(lastPoint, point);
+      lastPoint = point;
+    }
+  });
+
+  function finishStroke(event, cancelled = false) {
+    if (drawingPointer !== event.pointerId) return;
+    if (shapeGesture) {
+      if (cancelled) {
+        render();
+      } else {
+        const to = coords(event);
+        snapshot();
+        stampShape(to);
+        commitShape(to);
+      }
+    }
+    shapeGesture = null;
+    drawing = false;
+    drawingPointer = null;
+    lastPoint = null;
+    enable(true);
+  }
+
+  canvas.addEventListener('pointerup', event => finishStroke(event));
+  canvas.addEventListener('pointercancel', event => finishStroke(event, true));
+  canvas.addEventListener('lostpointercapture', event => finishStroke(event, true));
   function undo() {
     if (busy || drawing || !history.length) return;
     clearSelection(false); future.push(working); working = history.pop(); render(); enable(true); setStatus('Last edit undone. Redo is available.');
@@ -419,5 +555,6 @@ import {eraseSelected} from './line-erase.mjs?v=1';
     output.getContext('2d').putImageData(working,0,0);
     output.toBlob(blob=>{if(!blob){setStatus('Could not create a PNG.');return;}const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fileName+'-transparent.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);},'image/png');
   });
+  syncLineMode();
   enable(false);
 })();

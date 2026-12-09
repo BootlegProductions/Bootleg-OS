@@ -1,6 +1,7 @@
 // Bootleg OS Pixel Studio. Edit this source, then rebuild the browser bundle.
 import { GIFEncoder } from 'gifenc';
 import { zipSync } from 'fflate';
+import { floodRegion, plotPixelShape, SHAPE_TOOLS } from './editor-paint.mjs';
 import { pixelBrushBounds } from './brush-geometry.js';
 import { readImportGroups, decodeGroup } from './pixel-import.js';
 import { selectionBounds, selectionContains, moveSelection } from './pixel-selection.js';
@@ -13,6 +14,7 @@ import { selectionBounds, selectionContains, moveSelection } from './pixel-selec
   let selection = null;
   let selectionGesture = null;
   let activePointer = null;
+  let shapeGesture = null;
   const selectionControls = $('pixel-selection-controls');
   const nudgeButtons = [...document.querySelectorAll('[data-pixel-nudge]')];
   const shell=$('pixel-canvas-shell'), brushPreview=document.createElement('div');
@@ -86,10 +88,11 @@ import { selectionBounds, selectionContains, moveSelection } from './pixel-selec
     }return out;
   }
   function draw(){
-    const cell=canvas.width/size;ctx.clearRect(0,0,canvas.width,canvas.height);const bg=backgroundColour();$('pixel-canvas-shell').style.backgroundColor=bg||'#cbd3e0';if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);}
+    const cell=canvas.width/size;ctx.clearRect(0,0,canvas.width,canvas.height);const bg=backgroundColour();if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);}
     if($('pixel-onion').checked && current>0 && !playing){const back=composite(frames[current-1]);for(let i=0;i<back.length;i++)if(back[i]&255){const c=rgba(back[i]);ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.22)`;ctx.fillRect(i%size*cell,Math.floor(i/size)*cell,cell,cell);}}
     const frame = frames[current];
-    const preview = selectionGesture?.preview;
+    const shapePreview = shapeGesture?.frame === frame && shapeGesture.layer === layer ? shapeGesture : null;
+    const preview = selectionGesture?.preview || shapePreview;
     const displayedFrame = preview ? {
       ...frame,
       layers: frame.layers.map((item, index) => index === layer ? {
@@ -116,13 +119,50 @@ import { selectionBounds, selectionContains, moveSelection } from './pixel-selec
   function update(){renderLists();updateSelectionControls();draw();}
   function checkpoint(){history.push({frame:current,data:copyFrame(frames[current]),selection});if(history.length>25)history.shift();$('pixel-undo').disabled=false;}
   function point(e){const rect=canvas.getBoundingClientRect();return {x:Math.min(size-1,Math.max(0,Math.floor((e.clientX-rect.left)/rect.width*size))),y:Math.min(height-1,Math.max(0,Math.floor((e.clientY-rect.top)/rect.height*height)))};}
-  function paint(x,y){
-    const arr=frames[current].layers[layer].pixels,bounds=pixelBrushBounds(x,y,size,+$('pixel-brush').value,height);
-    for(let py=bounds.top;py<bounds.bottom;py++)for(let px=bounds.left;px<bounds.right;px++)arr[py*size+px]=tool==='eraser'?0:colour;
+  function stamp(pixels, x, y, value, width) {
+    const bounds = pixelBrushBounds(x, y, size, width, height);
+    for (let py = bounds.top; py < bounds.bottom; py++) {
+      for (let px = bounds.left; px < bounds.right; px++) pixels[py * size + px] = value;
+    }
+  }
+
+  function paintStroke(from, to) {
+    const pixels = frames[current].layers[layer].pixels;
+    const width = +$('pixel-brush').value;
+    const value = tool === 'eraser' ? 0 : colour;
+    plotPixelShape('line', from, to, (x, y) => stamp(pixels, x, y, value, width));
     draw();
   }
-  function line(a,b){const steps=Math.max(Math.abs(b.x-a.x),Math.abs(b.y-a.y),1);for(let i=0;i<=steps;i++)paint(Math.round(a.x+(b.x-a.x)*i/steps),Math.round(a.y+(b.y-a.y)*i/steps));}
-  function flood(x,y){const arr=frames[current].layers[layer].pixels,old=arr[y*size+x],value=colour;if(old===value)return;checkpoint();const stack=[y*size+x];while(stack.length){const i=stack.pop();if(arr[i]!==old)continue;arr[i]=value;const px=i%size,py=Math.floor(i/size);if(px>0)stack.push(i-1);if(px<size-1)stack.push(i+1);if(py>0)stack.push(i-size);if(py<height-1)stack.push(i+size);}draw();}
+
+  function previewShape(to) {
+    const {pixels, from, width, value, mode} = shapeGesture;
+    pixels.set(frames[current].layers[layer].pixels);
+    plotPixelShape(mode, from, to, (x, y) => stamp(pixels, x, y, value, width));
+    draw();
+  }
+
+  function flood(x, y) {
+    const frame = frames[current];
+    const pixels = frame.layers[layer].pixels;
+    const seed = y * size + x;
+
+    if (!frame.layers[layer].visible) {
+      $('pixel-status').textContent = 'Show this layer before filling it.';
+      return;
+    }
+
+    // Use the visible artwork as well as the active layer; ink on another
+    // visible layer can bound the region, but only the selected layer is edited.
+    const visible = composite(frame);
+    const target = visible[seed];
+    const layerValue = pixels[seed];
+    if (layerValue === colour) return;
+    checkpoint();
+    floodRegion(size, height, x, y,
+      index => visible[index] === target && pixels[index] === layerValue,
+      index => { pixels[index] = colour; });
+    draw();
+  }
   function pick(x,y){const val=composite(frames[current])[y*size+x];if(!(val&255))return;setColour('#'+(val>>>8).toString(16).padStart(6,'0'));}
   function drawSelection(cell) {
     const bounds = selectionGesture?.preview?.bounds || selection;
@@ -209,10 +249,23 @@ import { selectionBounds, selectionContains, moveSelection } from './pixel-selec
       updateSelectionGesture(p);
       return;
     }
+    if (SHAPE_TOOLS.includes(tool)) {
+      shapeGesture = {
+        from: p,
+        pixels: new Uint32Array(size * height),
+        mode: tool,
+        width: +$('pixel-brush').value,
+        value: colour,
+        frame: frames[current],
+        layer,
+      };
+      previewShape(p);
+      return;
+    }
     checkpoint();
     drawing = true;
     previous = p;
-    paint(p.x, p.y);
+    paintStroke(p, p);
   });
 
   canvas.addEventListener('pointermove', event => {
@@ -222,8 +275,10 @@ import { selectionBounds, selectionContains, moveSelection } from './pixel-selec
     if (activePointer !== event.pointerId) return;
     if (selectionGesture) {
       updateSelectionGesture(p);
+    } else if (shapeGesture && shapeGesture.frame === frames[current] && shapeGesture.layer === layer) {
+      previewShape(p);
     } else if (drawing) {
-      line(previous, p);
+      paintStroke(previous, p);
       previous = p;
     }
   });
@@ -239,6 +294,14 @@ import { selectionBounds, selectionContains, moveSelection } from './pixel-selec
       }
       selectionGesture = null;
     }
+    if (shapeGesture) {
+      if (!cancelled && shapeGesture.frame === frames[current] && shapeGesture.layer === layer) {
+        previewShape(point(event));
+        checkpoint();
+        frames[current].layers[layer].pixels.set(shapeGesture.pixels);
+      }
+      shapeGesture = null;
+    }
     activePointer = null;
     drawing = false;
     update();
@@ -249,9 +312,13 @@ import { selectionBounds, selectionContains, moveSelection } from './pixel-selec
   canvas.addEventListener('lostpointercapture', event => finishPointer(event, true));
 
   function selectTool(nextTool) {
+    if (activePointer !== null) return;
     tool = nextTool;
+    const activeTool = [...document.querySelectorAll('[data-pixel-tool]')].find(button => button.dataset.pixelTool === tool);
+    $('pixel-active-tool').textContent = activeTool.getAttribute('aria-label');
+    $('pixel-brush-field').hidden = !['pencil', 'eraser', ...SHAPE_TOOLS].includes(tool);
     canvas.dataset.tool = tool;
-    if (tool === 'select' && shell.dataset.pan === 'true') $('pixel-pan').click();
+    if (shell.dataset.pan === 'true') $('pixel-pan').click();
     document.querySelectorAll('[data-pixel-tool]').forEach(button => {
       const active = button.dataset.pixelTool === tool;
       button.classList.toggle('is-active', active);
