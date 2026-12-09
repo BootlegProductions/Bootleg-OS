@@ -21,14 +21,18 @@ import {eraseSelected} from './line-erase.mjs?v=1';
   const history = [], future = [];
   let drawingPointer = null;
   let shapeGesture = null;
-  let lineMode = false, selection = null, lineSeed = null, selectionWorker = null, selectionRequest = 0;
+  let cleanupTool = null;
+  let selection = null, lineSeed = null, selectionWorker = null, selectionRequest = 0;
   const setStatus = value => { status.textContent = value; };
-  const controls = ['auto-remove','key-remove','download-png','reset-edit','clean-white-fringe','line-select','pick-colour','pan-tool'];
+  const controls = ['auto-remove', 'key-remove', 'download-png', 'reset-edit',
+    'clean-white-fringe', 'pick-colour', 'pan-tool'];
+  const brushButtons = document.querySelectorAll('[data-brush]');
+  const cleanupButtons = document.querySelectorAll('[data-cleanup]');
   function enable(loaded) {
     controls.forEach(id => $(id).disabled = !loaded || busy || drawing);
-    document.querySelectorAll('[data-brush]').forEach(button => {
+    for (const button of [...brushButtons, ...cleanupButtons]) {
       button.disabled = !loaded || busy || drawing;
-    });
+    }
     $('bg-input').disabled = busy || drawing;
     $('undo-edit').disabled = busy || !history.length;
     $('redo-edit').disabled = busy || !future.length;
@@ -51,7 +55,6 @@ import {eraseSelected} from './line-erase.mjs?v=1';
   function clearSelection(redraw = true) {
     selectionRequest++; selectionWorker?.terminate(); selectionWorker = null;
     selection = null; lineSeed = null;
-    $('line-selection-status').textContent = 'No area selected.';
     enable(!!working); if (redraw) render();
   }
   function snapshot() {
@@ -130,7 +133,12 @@ import {eraseSelected} from './line-erase.mjs?v=1';
     wrap.dataset.pan = String(handMode || spaceDown); $('pan-tool').setAttribute('aria-pressed', String(handMode));
     updateBrushPreview();
   }
-  $('pan-tool').addEventListener('click', () => {handMode = !handMode; panCursor(); syncLineMode();});
+  $('pan-tool').addEventListener('click', () => {
+    handMode = !handMode;
+    picking = false;
+    panCursor();
+    syncToolOptions();
+  });
   document.addEventListener('keydown', e => {
     if (e.code === 'Space' && !e.target.matches('input,textarea,button,[contenteditable=true]') && document.activeElement?.closest('.image-editor')) {
       e.preventDefault(); spaceDown = true; panCursor();
@@ -151,19 +159,13 @@ import {eraseSelected} from './line-erase.mjs?v=1';
   function endPan(e) {if (pan?.id === e.pointerId) {pan = null; wrap.dataset.panning = 'false';}}
   for (const type of ['pointerup','pointercancel','lostpointercapture']) wrap.addEventListener(type, endPan);
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => {if (fitMode) fitCanvas(); else layoutCanvas();}).observe(wrap);
-  function showInspector(name) {
-    for (const panel of document.querySelectorAll('.inspector-panel')) panel.hidden = panel.id !== 'settings-' + name;
-    for (const button of document.querySelectorAll('[data-inspector]')) button.setAttribute('aria-pressed', String(button.dataset.inspector === name));
-  }
-  for (const button of document.querySelectorAll('[data-inspector]')) button.addEventListener('click', () => showInspector(button.dataset.inspector));
-
   const brushPreview = document.createElement('div');
   brushPreview.className = 'image-brush-preview'; brushPreview.hidden = true;
   brushPreview.setAttribute('aria-hidden', 'true'); wrap.append(brushPreview);
   let hoverPoint = null;
   function updateBrushPreview(event) {
     if (event) hoverPoint = { x:event.clientX, y:event.clientY, type:event.pointerType };
-    if (!hoverPoint || hoverPoint.type === 'touch' || !working || busy || picking || lineMode || handMode || spaceDown || pan || brush === 'fill' || SHAPE_TOOLS.includes(brush)) { brushPreview.hidden = true; return; }
+    if (!hoverPoint || hoverPoint.type === 'touch' || !working || busy || cleanupTool || handMode || spaceDown || pan || brush === 'fill' || SHAPE_TOOLS.includes(brush)) { brushPreview.hidden = true; return; }
     const rect = canvas.getBoundingClientRect(), parent = wrap.getBoundingClientRect();
     if (hoverPoint.x < rect.left || hoverPoint.x >= rect.right || hoverPoint.y < rect.top || hoverPoint.y >= rect.bottom) { brushPreview.hidden = true; return; }
     brushPreview.hidden = false; brushPreview.dataset.mode = brush;
@@ -182,19 +184,51 @@ import {eraseSelected} from './line-erase.mjs?v=1';
   wrap.addEventListener('drop', e => { e.preventDefault(); wrap.classList.remove('dragging'); openFile(e.dataTransfer.files[0]); });
   $('key-tolerance').addEventListener('input', e => $('key-tolerance-value').value = e.target.value);
   $('brush-size').addEventListener('input', e => { $('brush-size-value').value = e.target.value; updateBrushPreview(); });
-  document.querySelectorAll('[data-brush]').forEach(button => button.addEventListener('click', () => {
-    if (busy || drawing) return;
+  brushButtons.forEach(button => button.addEventListener('click', () => {
+    if (!working || busy || drawing) return;
     brush = button.dataset.brush;
-    handMode = false; panCursor(); lineMode = false; picking = false; clearSelection(); syncLineMode();
+    cleanupTool = null;
+    picking = false;
+    handMode = false;
+    clearSelection();
+    panCursor();
+    syncToolOptions();
     setStatus(brush === 'fill' ? 'Click inside a closed area to fill it. Open gaps can leak.' : button.title + ' selected.');
+  }));
+  const cleanupHints = {
+    line: 'Click unwanted colour on the canvas. Check the pink preview before erasing.',
+    key: 'Choose or sample a background colour, then select Remove colour.',
+    fringe: 'Clean white edges that touch transparency. The Dark preview makes them easier to spot.'
+  };
+  cleanupButtons.forEach(button => button.addEventListener('click', () => {
+    if (!working || busy || drawing) return;
+    const nextTool = button.dataset.cleanup;
+    if (cleanupTool !== nextTool) {
+      clearSelection();
+      picking = false;
+    }
+    cleanupTool = nextTool;
+    handMode = false;
+    panCursor();
+    syncToolOptions();
+    setStatus(selection
+      ? 'Pink shows what will be erased. Choose Erase selection or Cancel.'
+      : cleanupHints[cleanupTool]);
   }));
   document.querySelectorAll('[data-preview]').forEach(button => button.addEventListener('click', () => {
     wrap.dataset.preview = button.dataset.preview;
     document.querySelectorAll('[data-preview]').forEach(b => b.classList.toggle('is-active', b === button));
   }));
-  $('pick-colour').addEventListener('click', () => { if (!working || busy) return; lineMode = false; clearSelection(); syncLineMode(); handMode = false; panCursor(); picking = true; syncLineMode(); setStatus('Click the background colour in the image.'); });
+  $('pick-colour').addEventListener('click', () => {
+    if (!working || busy || cleanupTool !== 'key' || handMode) return;
+    picking = !picking;
+    syncToolOptions();
+    setStatus(picking ? 'Click the background colour in the image.' : cleanupHints.key);
+  });
   $('key-remove').addEventListener('click', () => {
-    if (!working || busy) return;
+    if (!working || busy || cleanupTool !== 'key' || handMode) return;
+    picking = false;
+    syncToolOptions();
     snapshot(); const target = $('key-colour').value.match(/[0-9a-f]{2}/gi).map(n=>parseInt(n,16));
     const tolerance = +$('key-tolerance').value, pixels = working.data;
     for (let i=0;i<pixels.length;i+=4) {
@@ -206,7 +240,7 @@ import {eraseSelected} from './line-erase.mjs?v=1';
   });
   $('fringe-tolerance').addEventListener('input', e => $('fringe-tolerance-value').value = e.target.value);
   $('clean-white-fringe').addEventListener('click', async () => {
-    if (!working || busy) return;
+    if (!working || busy || cleanupTool !== 'fringe' || handMode) return;
     clearSelection(); setBusy(true);
     const id = generation;
     try {
@@ -313,19 +347,30 @@ import {eraseSelected} from './line-erase.mjs?v=1';
     } catch (error) { const message = typeof error?.message === 'string' && error.message ? error.message : typeof error === 'string' ? error : typeof error === 'number' ? `Runtime stopped with code ${error}` : 'The cutout engine stopped unexpectedly'; console.error('Automatic cutout failed', error); setStatus(`Automatic cutout failed: ${message}. Colour key and brush remain available.`); }
     finally { setBusy(false); }
   });
-  function syncLineMode() {
-    $('line-select').setAttribute('aria-pressed', String(lineMode));
-    wrap.dataset.tool = lineMode ? 'line' : 'brush';
-    document.querySelectorAll('[data-brush]').forEach(button => {
-      const active = !lineMode && !picking && !handMode && button.dataset.brush === brush;
+  function syncToolOptions() {
+    const showBrush = !handMode && !cleanupTool;
+    wrap.dataset.tool = !handMode && cleanupTool === 'line' ? 'line' : 'brush';
+
+    for (const button of brushButtons) {
+      const active = showBrush && button.dataset.brush === brush;
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', String(active));
-    });
-    const selected = document.querySelector('[data-brush="' + brush + '"]');
-    $('image-active-tool').textContent = lineMode ? 'Select spill' : picking ? 'Pick background' : handMode ? 'Pan' : selected.title;
-    $('image-fill-field').hidden = brush !== 'fill' || lineMode || handMode || picking;
-    $('image-paint-colour').hidden = !['paint', 'fill', ...SHAPE_TOOLS].includes(brush) || lineMode || handMode || picking;
-    $('image-brush-field').hidden = brush === 'fill' || lineMode || handMode || picking;
+    }
+    for (const button of cleanupButtons) {
+      const active = !handMode && button.dataset.cleanup === cleanupTool;
+      button.setAttribute('aria-pressed', String(active));
+      $(button.getAttribute('aria-controls')).hidden = !active;
+    }
+
+    const selected = handMode
+      ? $('pan-tool')
+      : [...cleanupButtons, ...brushButtons].find(button =>
+        cleanupTool ? button.dataset.cleanup === cleanupTool : button.dataset.brush === brush);
+    $('image-active-tool').textContent = selected.title;
+    $('pick-colour').setAttribute('aria-pressed', String(picking));
+    $('image-fill-field').hidden = !showBrush || brush !== 'fill';
+    $('image-paint-colour').hidden = !showBrush || !['paint', 'fill', ...SHAPE_TOOLS].includes(brush);
+    $('image-brush-field').hidden = !showBrush || brush === 'fill';
     updateBrushPreview();
   }
   function previewLineRegion(point) {
@@ -343,11 +388,10 @@ import {eraseSelected} from './line-erase.mjs?v=1';
         if (data.error) { setStatus('Line-aware selection failed: ' + data.error); return; }
         if (!data.selected) {
           const message = data.reason === 'line' ? 'That point is protected linework. Click the excess colour beside it.' : 'Click a visible colour blob outside the outline.';
-          $('line-selection-status').textContent = message; setStatus(message); render(); return;
+          setStatus(message); render(); return;
         }
         selection = data.mask; enable(true); render();
         const warning = data.selected > data.visible * .5 ? ' Large area selected: check that the character is not highlighted.' : '';
-        $('line-selection-status').textContent = data.selected.toLocaleString() + ' pixels highlighted.' + warning;
         setStatus('Pink shows what will be erased. Check the outline, then choose Erase selection. Nothing has changed yet.' + warning);
       };
       selectionWorker.onerror = event => {
@@ -363,17 +407,12 @@ import {eraseSelected} from './line-erase.mjs?v=1';
       setStatus('Line-aware selection is unavailable: ' + error.message + '. Your image is unchanged.');
     }
   }
-  $('line-select').addEventListener('click', () => {
-    if (!working || busy) return;
-    handMode = false; panCursor(); lineMode = !lineMode; picking = false; clearSelection(); syncLineMode(); if (lineMode) showInspector('line');
-    setStatus(lineMode ? 'Click the unwanted colour outside your character. You will see a preview before erasing.' : 'Regular brush ready.');
-  });
   for (const name of ['line-tolerance','line-strength','line-gap']) $(name).addEventListener('input', e => {
     $(name + '-value').value = e.target.value;
     // Cancel an older calculation before recomputing from the same click.
     const seed = lineSeed;
     if (selectionWorker) { selectionWorker.terminate(); selectionWorker = null; selectionRequest++; setBusy(false); }
-    if (seed && lineMode) previewLineRegion(seed);
+    if (seed && cleanupTool === 'line') previewLineRegion(seed);
   });
   $('line-apply').addEventListener('click', () => {
     if (!working || !selection || busy) return;
@@ -466,13 +505,15 @@ import {eraseSelected} from './line-erase.mjs?v=1';
       $('key-colour').value = '#' + Array.from(working.data.slice(index, index + 3),
         number => number.toString(16).padStart(2, '0')).join('');
       picking = false;
-      syncLineMode();
+      syncToolOptions();
       setStatus('Background colour selected. Adjust tolerance, then remove colour.');
       return;
     }
 
-    if (lineMode) {
-      previewLineRegion(point);
+    // Colour key and fringe don't paint on the canvas. Line erase only previews
+    // the chosen region; Apply is what changes the underlying image.
+    if (cleanupTool) {
+      if (cleanupTool === 'line') previewLineRegion(point);
       return;
     }
     if (brush === 'fill') {
@@ -546,6 +587,11 @@ import {eraseSelected} from './line-erase.mjs?v=1';
       event.preventDefault(); if (key === 'y' || event.shiftKey) redo(); else undo();
     }
     if (event.key === 'Escape' && (selection || selectionWorker)) $('line-cancel').click();
+    if (event.key === 'Escape' && picking) {
+      picking = false;
+      syncToolOptions();
+      setStatus(cleanupHints.key);
+    }
   });
   $('reset-edit').addEventListener('click',()=>{if(!original || busy || drawing)return;snapshot();working=new ImageData(new Uint8ClampedArray(original.data),canvas.width,canvas.height);render();setStatus('Original image restored. Undo can reverse this reset.');});
   $('download-png').addEventListener('click',()=>{
@@ -555,6 +601,6 @@ import {eraseSelected} from './line-erase.mjs?v=1';
     output.getContext('2d').putImageData(working,0,0);
     output.toBlob(blob=>{if(!blob){setStatus('Could not create a PNG.');return;}const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fileName+'-transparent.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);},'image/png');
   });
-  syncLineMode();
+  syncToolOptions();
   enable(false);
 })();

@@ -36,5 +36,19 @@
     <symbol id="redo" viewBox="0 0 24 24">
       <path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h2"/>
     </symbol>
+    <symbol id="outline-erase" viewBox="0 0 24 24">
+      <path d="M7 19H4V5h14v5M8 16l4-4 4 3 5-5m-3 6 3 3m-3 0 3-3"/>
+    </symbol>
+    <symbol id="colour-key" viewBox="0 0 24 24">
+      <path d="M10 14 4 20l1-5 7-7m-2 2 4 4m-3-7 3-3a3 3 0 0 1 4 4l-3 3"/>
+      <circle cx="18" cy="18" r="3"/>
+      <path d="M16 20l4-4"/>
+    </symbol>
+    <symbol id="fringe" viewBox="0 0 24 24">
+      <path d="m11 3 1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8L11 3Zm8 11v6m-3-3h6"/>
+    </symbol>
+    <symbol id="reset" viewBox="0 0 24 24">
+      <path d="M4 5v6h6m-6 0a8 8 0 1 1 2 7"/>
+    </symbol>
   </defs>
 </svg>

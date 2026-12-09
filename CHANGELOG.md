@@ -4,6 +4,8 @@ A quick, newest-first record of site updates. The [README](README.md) explains w
 
 ## 2026-12-09
 
+- **Background Remover:** Moved line-aware erase, colour key and white-fringe cleanup into the icon toolbar. Their controls appear just above the canvas, and Reset sits beside Undo and Redo.
+
 - **Pixel Studio and Background Remover:** Rebuilt both around the canvas with compact, icon-led toolbars and phone-friendly controls. Use a brush, eraser, line, rectangle, ellipse or a connected-area fill that stops at closed boundaries.
 - **Pixel Studio:** Kept layers, frame selection and movement, plus PNG, ZIP and GIF exports. Canvas settings and RGB sliders are tucked away until needed.
 - **Background Remover:** Kept Auto Cutout and full-size transparent PNG exports. Colour key, line-aware erase and fringe cleanup are grouped under Cleanup tools.
