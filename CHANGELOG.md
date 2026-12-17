@@ -1,5 +1,9 @@
 # Bootleg OS changelog
 
+## 17 December 2026
+
+- Prepared optional Cloudflare traffic analytics for public portfolio pages, with a browser opt-out. Collection is disabled pending a real public beacon token and production verification.
+
 A quick, newest-first record of site updates. The [README](README.md) explains what Bootleg OS is and how to maintain it.
 
 ## 2026-12-09
