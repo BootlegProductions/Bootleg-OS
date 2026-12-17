@@ -38,3 +38,8 @@ The captions and ordering for the Gallery’s Selected Artwork folder live in `j
 ## Publish and verify
 
 Commit only the intended changes and push to `main` when ready to publish. After GitHub Pages finishes, open the affected live page and test the actual change. For shared styles or scripts, spot-check Home, Gallery, an article and mobile navigation. For an app change, try its key action and check its output. If you move the site to another domain, update absolute canonical and social URLs, including the sitemap.
+
+
+### Optional traffic analytics
+
+The shared shell can load Cloudflare Web Analytics on the published Bootleg OS site. This does not backfill old traffic or count clients that block beacons. For setup and verification, see [Traffic Analytics](docs/TRAFFIC-ANALYTICS.md).

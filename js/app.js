@@ -113,6 +113,13 @@ initGallery();
         helper.src = new URL('boots.js?v=peek-1', entry.src).href;
         helper.defer = true;
         document.body.append(helper);
+
+        if (window.top === window.self && location.origin === 'https://bootlegproductions.github.io'
+            && location.pathname.startsWith('/Bootleg-OS/')) {
+            const analytics = document.createElement('script');
+            analytics.src = new URL('traffic-analytics.js?v=1', entry.src).href;
+            document.body.append(analytics);
+        }
     }
 }
 
