@@ -44,10 +44,17 @@ function run(args,{onLine,signal,timeout=180000}={}){
   child.on('close',code=>{clearTimeout(timer);code===0?resolve(stdout):reject(Error(/Sign in to confirm.*(?:bot|human)/i.test(stderr)?'YouTube asked this PC to confirm it is human. Run Bootleg Helper setup and choose R to refresh the download tools, then retry. If it still fails, open this video on YouTube and check whether it plays normally.':/Sign in/i.test(stderr)?'YouTube requires sign-in for this video. Open its YouTube page to check its access requirements.':stderr.slice(-600)||'Download stopped or timed out.'))});
  });
 }
-export function createService({localHost, localRoute} = {}){
+export function createService({localHost, localRoute, publicMode = false} = {}) {
+ const maxMinutes = publicMode ? 10 : 30;
+ const maxMiB = publicMode ? 80 : 250;
+ const maxBytes = maxMiB * 1024 * 1024;
+ const retentionMs = (publicMode ? 10 : 30) * 60_000;
+ const maxActive = publicMode ? 1 : 2;
+ const publicStarts = [];
+ let transfers = 0;
  const jobs=new Map(),rates=new Map();let active=0;
  const allowed=(process.env.ALLOWED_ORIGINS||'').split(',').filter(Boolean);
- const sweep=setInterval(()=>{const now=Date.now();for(const [id,j]of jobs)if(now-j.created>1800000){j.abort.abort();jobs.delete(id);rm(j.dir,{recursive:true,force:true}).catch(()=>{})}for(const [ip,r]of rates)if(now-r.start>60000)rates.delete(ip)},60000);sweep.unref();
+ const sweep=setInterval(()=>{const now=Date.now();for(const [id,j]of jobs)if(now-j.created>retentionMs && (!publicMode || j.finished)){j.abort.abort();jobs.delete(id);rm(j.dir,{recursive:true,force:true}).catch(()=>{})}for(const [ip,r]of rates)if(now-r.start>60000)rates.delete(ip)},60000);sweep.unref();
  const server=http.createServer(async(req,res)=>{
   const origin=req.headers.origin;
   if(localHost && (req.headers.host !== localHost ||
@@ -60,36 +67,119 @@ export function createService({localHost, localRoute} = {}){
   const json=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))};
   if(req.method==='OPTIONS'){res.writeHead(204);res.end();return}
   const path=new URL(req.url,'http://service').pathname;
-  if(path==='/health'&&req.method==='GET'){json(200,{ready:true,formats:['mp4','mp3'],maxMinutes:30,...(localHost?{localHelper:true,helperVersion:2}:{})});return}
+  if(path==='/health'&&req.method==='GET'){json(200,{ready:true,formats:['mp4','mp3'],maxMinutes,...(publicMode ? {maxMiB, retentionMinutes: 10} : {}),...(localHost?{localHelper:true,helperVersion:2}:{})});return}
   try{
    if(localRoute && await localRoute({path,req,res,json}))return;
    const match=path.match(/^\/jobs\/([a-f0-9]{48})(\/file)?$/);
    if(match){
     const j=jobs.get(match[1]);if(!j){json(404,{error:'This download expired. Create a new one.'});return}
-    if(req.method==='DELETE'&&!match[2]){j.abort.abort();j.status='cancelled';json(200,{status:j.status});return}
+    if (req.method === 'DELETE' && !match[2]) {
+     j.status = 'cancelled';
+     j.abort.abort();
+     if (publicMode && j.finished) {
+      await rm(j.dir, {recursive: true, force: true}).catch(() => {});
+      jobs.delete(match[1]);
+     }
+     json(200, {status: j.status});
+     return;
+    }
     if(req.method!=='GET'){json(405,{error:'Method not supported.'});return}
     if(match[2]){
      if(j.status!=='ready'){json(409,{error:'The file is not ready.'});return}
-     res.writeHead(200,{'Content-Type':j.format==='mp3'?'audio/mpeg':'video/mp4','Content-Length':j.size,'Content-Disposition':attachment(j.title,j.videoId,j.format)});const stream=createReadStream(j.file);stream.on('error',()=>res.destroy());res.on('close',()=>stream.destroy());stream.pipe(res);return;
+     if (publicMode && transfers >= 2) {
+      res.setHeader('Retry-After', '15');
+      json(503, {error: 'File transfers are busy. Try again shortly.'});
+      return;
+     }
+     const stream = createReadStream(j.file);
+     if (publicMode) {
+      transfers++;
+      res.once('close', () => { transfers--; });
+     }
+     res.writeHead(200, {
+      'Content-Type': j.format === 'mp3' ? 'audio/mpeg' : 'video/mp4',
+      'Content-Length': j.size,
+      'Content-Disposition': attachment(j.title, j.videoId, j.format)
+     });
+     stream.once('error', () => res.destroy());
+     res.once('close', () => stream.destroy());
+     stream.pipe(res);
+     return;
     }
     json(200,{status:j.status,progress:j.progress,title:j.title,error:j.error});return;
    }
    if(path!=='/jobs'||req.method!=='POST'){json(404,{error:'Route not found.'});return}
-   const ip=req.socket.remoteAddress;let r=rates.get(ip);if(!r||Date.now()-r.start>60000){r={start:Date.now(),count:0};rates.set(ip,r)}
-   if(++r.count>5){json(429,{error:'Please wait a minute before starting another download.'});return}
-   if(active>=2){json(503,{error:'Both download slots are busy. Try again shortly.'});return}
-   let body='';for await(const chunk of req){body+=chunk;if(body.length>4096){json(413,{error:'Request too large.'});return}}
-   let data;try{data=JSON.parse(body)}catch{throw Error('Invalid request.')}
-   const url=youtubeURL(data.url),args=formatArgs(data.format,data.quality);
-   const id=randomBytes(24).toString('hex'),dir=await mkdtemp(join(tmpdir(),'bootleg-'));
-   const j={created:Date.now(),status:'checking',progress:0,dir,format:data.format,videoId:url.split('=')[1],abort:new AbortController()};jobs.set(id,j);active++;
+   if (!publicMode) {
+    const ip = req.socket.remoteAddress;
+    let rate = rates.get(ip);
+    if (!rate || Date.now() - rate.start > 60_000) {
+     rate = {start: Date.now(), count: 0};
+     rates.set(ip, rate);
+    }
+    if (++rate.count > 5) {
+     json(429, {error: 'Please wait a minute before starting another download.'});
+     return;
+    }
+   }
+   let body = '';
+   for await (const chunk of req) {
+    body += chunk;
+    if (body.length > 4096) {
+     json(413, {error: 'Request too large.'});
+     return;
+    }
+   }
+   let data;
+   try {
+    data = JSON.parse(body);
+   } catch {
+    throw Error('Invalid request.');
+   }
+   const url = youtubeURL(data.url);
+   if (publicMode && (data.quality !== '720' || data.authorized !== true)) {
+    json(400, {error: 'Choose 720p or MP3 and confirm you are allowed to download the video.'});
+    return;
+   }
+   const args = formatArgs(data.format, data.quality);
+   if (active >= maxActive || (publicMode && jobs.size >= 3)) {
+    res.setHeader('Retry-After', '60');
+    json(503, {error: 'Download slots are busy. Try again shortly.'});
+    return;
+   }
+   if (publicMode) {
+    const cutoff = Date.now() - 60 * 60_000;
+    while (publicStarts.length && publicStarts[0] <= cutoff) publicStarts.shift();
+    if (publicStarts.length >= 8) {
+     res.setHeader('Retry-After', String(Math.max(1, Math.ceil((publicStarts[0] - cutoff) / 1000))));
+     json(429, {error: 'The public downloader has reached its hourly limit.'});
+     return;
+    }
+    publicStarts.push(Date.now());
+   }
+   // Reserve the slot before awaiting disk I/O, including on slow disks.
+   active++;
+   let dir;
+   try {
+    dir = await mkdtemp(join(tmpdir(), 'bootleg-'));
+   } catch {
+    active--;
+    json(503, {error: 'Temporary download storage is unavailable.'});
+    return;
+   }
+   const id = randomBytes(24).toString('hex');
+   const j = {
+    created: Date.now(), status: 'checking', progress: 0, dir, format: data.format,
+    videoId: url.split('=')[1], abort: new AbortController(), finished: false
+   };
+   jobs.set(id, j);
    json(202,{id});
    (async()=>{
     try{
-     await run([...args,'--match-filters','duration > 0 & duration <= 1800 & !is_live',
+     await run([...args,'--match-filters',`duration > 0 & duration <= ${maxMinutes * 60} & !is_live`,
        '--no-simulate','--print','before_dl:BOOTLEG_TITLE:%(title)j',
-       '--max-filesize','250M','--progress','--newline','--progress-template','download:PROGRESS:%(progress._percent_str)s',
-       '-o',join(dir,'media.%(ext)s'),url],{signal:j.abort.signal,timeout:240000,onLine:line=>{
+       '--max-filesize',`${maxMiB}M`,'--progress','--newline','--progress-template','download:PROGRESS:%(progress._percent_str)s',
+       '-o',join(dir,'media.%(ext)s'),url],{signal:j.abort.signal,timeout: publicMode ? 120_000 : 240_000, onLine: line => {
+       if (j.status === 'cancelled') return;
        if(line.startsWith('BOOTLEG_TITLE:')){
         try{j.title=JSON.parse(line.slice('BOOTLEG_TITLE:'.length))}catch{}
         j.status='downloading';
@@ -100,14 +190,32 @@ export function createService({localHost, localRoute} = {}){
        }
        if(line.includes('[Merger]')||line.includes('[ExtractAudio]'))j.status='converting';
      }});
-     if(j.status==='checking')throw Error('Choose a completed video up to 30 minutes long.');
+     if (j.status === 'cancelled') throw Error('Download cancelled.');
+     if (j.status === 'checking') throw Error(`Choose a completed video up to ${maxMinutes} minutes long.`);
      const files=(await readdir(dir)).filter(f=>f.endsWith('.'+j.format));if(files.length!==1)throw Error('No complete file was produced.');
-     j.file=join(dir,files[0]);j.size=(await stat(j.file)).size;if(j.size>262144000)throw Error('The completed file exceeds the 250 MB limit.');
+     j.file=join(dir,files[0]);j.size=(await stat(j.file)).size;if(j.size>maxBytes)throw Error(`The completed file exceeds the ${maxMiB} MB limit.`);
      j.status='ready';j.progress=100;
-    }catch(e){if(j.status!=='cancelled'){j.status='failed';j.error=e.message}await rm(dir,{recursive:true,force:true})}finally{active--}
+    } catch (e) {
+     if (j.status !== 'cancelled') {
+      j.status = 'failed';
+      j.error = publicMode ? 'This video could not be downloaded within the public limits.' : e.message;
+     }
+     await rm(dir, {recursive: true, force: true}).catch(() => {});
+    } finally {
+     j.finished = true;
+     if (publicMode && j.status === 'cancelled') jobs.delete(id);
+     active--;
+    }
    })();
   }catch(e){json(400,{error:e.message})}
  });
  server.on('close',()=>{clearInterval(sweep);for(const j of jobs.values()){j.abort.abort();rm(j.dir,{recursive:true,force:true}).catch(()=>{})}});return server;
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)createService().listen(Number(process.env.PORT)||10000,'0.0.0.0');
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+ const publicMode = process.env.BOOTLEG_PUBLIC_MODE === '1';
+ if (publicMode && !process.env.ALLOWED_ORIGINS) {
+  throw Error('Configure the production Bootleg OS origin before starting public mode.');
+ }
+ const host = publicMode ? '127.0.0.1' : '0.0.0.0';
+ createService({publicMode}).listen(Number(process.env.PORT) || 10000, host);
+}

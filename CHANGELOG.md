@@ -1,5 +1,9 @@
 # Bootleg OS changelog
 
+## 19 December 2026
+
+- Prepared an opt-in public downloader preview with no site login and tighter limits. The live Windows helper remains the default.
+
 ## 17 December 2026
 
 - Added cookie-free Cloudflare traffic analytics for public portfolio pages, with a browser opt-out and support for privacy signals. Refreshed the shared script version so existing browser caches pick up the privacy control.

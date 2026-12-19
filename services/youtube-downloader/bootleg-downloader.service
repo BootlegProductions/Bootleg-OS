@@ -1,0 +1,26 @@
+[Unit]
+Description=Bootleg OS public downloader (loopback only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=bootleg-downloader
+Group=bootleg-downloader
+WorkingDirectory=/opt/bootleg-downloader
+Environment=BOOTLEG_PUBLIC_MODE=1
+Environment=ALLOWED_ORIGINS=https://bootlegproductions.github.io
+Environment=PORT=47833
+ExecStart=/usr/local/bin/node /opt/bootleg-downloader/server.mjs
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+PrivateDevices=true
+TemporaryFileSystem=/tmp:rw,nosuid,nodev,noexec,size=384M,mode=1777
+CPUQuota=60%
+MemoryMax=768M
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target
