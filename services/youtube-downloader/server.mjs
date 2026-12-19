@@ -33,9 +33,9 @@ export function formatArgs(format,quality){
  return format==='mp3'?['-f','bestaudio/best','-x','--audio-format','mp3','--audio-quality','192K']:
  ['-f',`bv*[height<=${quality}][ext=mp4]+ba[ext=m4a]/b[height<=${quality}][ext=mp4]`,'--merge-output-format','mp4'];
 }
-function run(args,{onLine,signal,timeout=180000}={}){
+function run(args,{onLine,signal,timeout=180000,ignoreConfig=false}={}){
  return new Promise((resolve,reject)=>{
-  const child=spawn(process.env.YTDLP||'yt-dlp',['--no-playlist','--no-warnings','--js-runtimes','node',...args],{signal});
+  const child=spawn(process.env.YTDLP||'yt-dlp',[...(ignoreConfig ? ['--ignore-config'] : []), '--no-playlist', '--no-warnings', '--js-runtimes', 'node', ...args],{signal});
   let stdout='',stderr='',pending='';
   child.stdout.on('data',chunk=>{stdout+=chunk;pending+=chunk;const lines=pending.split('\n');pending=lines.pop();lines.forEach(l=>onLine?.(l));if(stdout.length>2000000)child.kill()});
   child.stderr.on('data',chunk=>{stderr=(stderr+chunk).slice(-4000)});
@@ -178,7 +178,7 @@ export function createService({localHost, localRoute, publicMode = false} = {}) 
      await run([...args,'--match-filters',`duration > 0 & duration <= ${maxMinutes * 60} & !is_live`,
        '--no-simulate','--print','before_dl:BOOTLEG_TITLE:%(title)j',
        '--max-filesize',`${maxMiB}M`,'--progress','--newline','--progress-template','download:PROGRESS:%(progress._percent_str)s',
-       '-o',join(dir,'media.%(ext)s'),url],{signal:j.abort.signal,timeout: publicMode ? 120_000 : 240_000, onLine: line => {
+       '-o',join(dir,'media.%(ext)s'),url],{signal:j.abort.signal,timeout: publicMode ? 120_000 : 240_000, ignoreConfig: publicMode, onLine: line => {
        if (j.status === 'cancelled') return;
        if(line.startsWith('BOOTLEG_TITLE:')){
         try{j.title=JSON.parse(line.slice('BOOTLEG_TITLE:'.length))}catch{}
