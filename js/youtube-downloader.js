@@ -5,7 +5,27 @@
  let api='http://127.0.0.1:47832',job,stopped=false;
  let checkingHelper;
  let local=true;
- try {const u=new URL(window.BOOTLEG_DOWNLOAD_API);if(u.protocol!=='https:')throw Error();api=u.origin;local=false}catch{}
+ let hostedApi;
+ try {
+  const url = new URL(window.BOOTLEG_DOWNLOAD_API);
+  if (url.protocol === 'https:') hostedApi = url.origin;
+ } catch {
+  // An empty setting leaves the original Windows helper unchanged.
+ }
+ const useWindows = new URLSearchParams(window.location.search).get('local') === '1';
+ if (hostedApi && !useWindows) {
+  api = hostedApi;
+  local = false;
+ }
+ if (hostedApi) {
+  const modeSwitch = document.querySelector('#yt-mode-switch');
+  const modeLink = document.querySelector('#yt-mode-link');
+  modeSwitch.hidden = false;
+  if (local) {
+   modeLink.href = window.location.pathname;
+   modeLink.textContent = 'Switch back to the online downloader';
+  }
+ }
  async function request(path,options={}){const r=await fetch(api+path,{...options,signal: options.signal ?? AbortSignal.timeout(25000)});const data=await r.json();if(!r.ok)throw Error(data.error||'The download service is unavailable.');return data}
  function checkHelper() {
   if (!checkingHelper) {
@@ -40,6 +60,16 @@
  }
 
  helperCheck.closest('.app-helper-check').hidden = !local;
+ const permission = document.querySelector('#yt-authorized');
+ const qualityControl = document.querySelector('#yt-quality');
+ if (!local) {
+  document.querySelector('#yt-local-setup').style.display = 'none';
+  document.querySelector('#yt-public-permission').hidden = false;
+  permission.required = true;
+  qualityControl.querySelector('option[value="1080"]').remove();
+  document.querySelector('#yt-download-limits').textContent =
+   'Public downloads: MP4 up to 720p or MP3, 10 minutes and 80 MB maximum. Links expire after about 10 minutes.';
+ }
  helperCheck.addEventListener('click', checkHelper);
  status.textContent=local?'Install Bootleg Helper once, then click Download.':'Paste a video link to begin.';
  start.disabled=false;
@@ -58,13 +88,14 @@
    }
    const checkingStarted=performance.now();
    status.textContent='Checking video on YouTube…';
-   const data=await request('/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:document.querySelector('#yt-url').value,format:document.querySelector('#yt-format').value,quality:document.querySelector('#yt-quality').value})});job=data.id;cancel.hidden=false;
+   const data=await request('/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:document.querySelector('#yt-url').value,format:document.querySelector('#yt-format').value,quality:qualityControl.value,authorized:!local && permission.checked})});job=data.id;cancel.hidden=false;
    while(!stopped){const j=await request('/jobs/'+job);if(stopped)return;document.querySelector('#yt-title').textContent=j.title||'';
     if(j.status==='failed')throw Error(j.error);if(j.status==='cancelled'){status.textContent='Download cancelled.';break}
-    if(j.status==='ready'){progress.value=100;status.textContent='Ready. Your file is available for 30 minutes from when you started.';download.href=api+'/jobs/'+job+'/file';download.hidden=false;break}
+    if(j.status==='ready'){progress.value=100;status.textContent=local ? 'Ready. Your file is available for 30 minutes from when you started.' : 'Ready. Save your file now before the link expires.';download.href=api+'/jobs/'+job+'/file';download.hidden=false;break}
     status.textContent=j.status==='checking'?(performance.now()-checkingStarted>8000?'Still waiting for YouTube to list the available formats…':'Checking video on YouTube…'):j.status==='converting'?'Converting your file…':`Downloading… ${Math.round(j.progress)}%`;if(j.progress)progress.value=j.progress;
     await new Promise(r=>setTimeout(r,j.status==='checking'?500:900));
    }
-  }catch(error){if(!stopped)status.textContent=error.message;progress.hidden=true}finally{start.disabled=false;cancel.hidden=true}
+  }catch(error){if (!stopped) status.textContent = !local && (error instanceof TypeError || error.name === 'TimeoutError')
+    ? 'The public downloader could not connect. Please try again shortly.' : error.message;progress.hidden=true}finally{start.disabled=false;cancel.hidden=true}
  });
 })();

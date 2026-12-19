@@ -83,7 +83,7 @@
         </div>
       </section>
     <section class="card"><div class="card-content">
-    <aside class="post-note app-helper-setup">
+    <aside id="yt-local-setup" class="post-note app-helper-setup">
       <div class="app-helper-action">
         <h2>Set up once on Windows</h2>
         <a class="btn" href="downloads/Bootleg-Helper-Setup.cmd" download>Download Bootleg Helper</a>
@@ -98,6 +98,9 @@
         </ol>
       </div>
     </aside>
+    <p id="yt-mode-switch" class="post-note" hidden>
+      <a id="yt-mode-link" href="?local=1">Use the Windows helper instead</a>
+    </p>
     <div class="app-helper-check">
       <button class="btn btn-small" id="yt-check-helper" type="button">Check helper connection</button>
       <p id="yt-helper-status" role="status">Check that the helper is running before starting a download.</p>
@@ -106,9 +109,13 @@
     <form id="yt-form" class="download-form">
     <label for="yt-url">YouTube video link</label><input id="yt-url" type="url" placeholder="https://www.youtube.com/watch?v=…" required>
     <div class="download-options"><label>Format <select id="yt-format"><option value="mp4">MP4 video</option><option value="mp3">MP3 audio · 192 kbps</option></select></label><label>Maximum video resolution <select id="yt-quality"><option value="720">720p · smaller file</option><option value="1080">1080p</option></select></label></div>
+    <label id="yt-public-permission" hidden>
+      <input type="checkbox" id="yt-authorized">
+      I’m allowed to download this video under YouTube’s terms and applicable law.
+    </label>
     <div><button class="btn" id="yt-start" disabled>Download</button> <button class="btn" id="yt-cancel" type="button" hidden>Cancel</button></div></form>
     <p id="yt-status" role="status" aria-live="polite">Bootleg Helper runs downloads on this PC.</p><progress id="yt-progress" max="100" value="0" hidden></progress><p id="yt-title"></p><a class="btn" id="yt-download" hidden>Download file</a>
-    <aside class="boots-note"><strong>Before downloading</strong><p>Use videos you own or have permission to download. Completed videos up to 30 minutes and files up to 250 MB are supported. Files expire after 30 minutes.</p></aside>
+    <aside class="boots-note" id="yt-download-limits"><strong>Before downloading</strong><p>Use videos you own or have permission to download. Completed videos up to 30 minutes and files up to 250 MB are supported. Files expire after 30 minutes.</p></aside>
     </div></section></main>
     <footer class="shell footer">
       <div class="footer-left"><a class="footer-support" href="https://buymeacoffee.com/supportweb" target="_blank" rel="noopener noreferrer"><svg class="footer-coffee-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M7 12h16v9a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6Z" fill="currentColor"/><path d="M23 14h2a4 4 0 0 1 0 8h-2M5 29h21M11 3v5M16 2v5M21 3v5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span class="footer-support-copy"><strong>Buy me a coffee</strong><small>Thanks for supporting my work ♥</small></span></a><span class="footer-time"><span>LOCAL TIME</span><time id="local-clock"></time></span></div>
@@ -119,5 +126,6 @@
 <script src="js/app.js?v=analytics-1"></script>
     <script src="js/radio-data.js"></script>
     <script src="js/radio-player.js?v=receiver-3"></script>
-    <script src="js/download-config.js"></script><script src="js/youtube-downloader.js?v=helper-check-1"></script>
+    <script src="js/download-config.js?v=public-1"></script>
+    <script src="js/youtube-downloader.js?v=public-1"></script>
   </body></html>

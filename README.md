@@ -32,7 +32,7 @@ The captions and ordering for the Gallery’s Selected Artwork folder live in `j
 - The [Archive Link Scraper](archive-scraper.html) uses Internet Archive directly in the browser. The [standalone Python version](tools/archive-link-scraper/README.md) is separate.
 - [Image Tools](utilities.html) runs locally in the browser. The [model notes](assets/models/README.txt) record the cutout model sources and licensing.
 - [Pixel Studio](tools/pixel-studio/README.md) has its own build instructions for updating the checked-in browser bundle.
-- The [YouTube Downloader](youtube-downloader.html) uses the Windows Bootleg Helper by default; the [service notes](services/youtube-downloader/README.md) cover setup. The [Yarn Downloader](yarn-downloader.html) uses the browser companion offered on its page. The old [YouTube Render setup archive](downloads/Bootleg-YouTube-Service.zip) is retained for reference, not required for the live site.
+- The [YouTube Downloader](youtube-downloader.html) uses the no-account online pilot by default, with `?local=1` for the Windows Bootleg Helper. The [service notes](services/youtube-downloader/README.md) cover setup. The [Yarn Downloader](yarn-downloader.html) uses the browser companion offered on its page. The old [YouTube Render setup archive](downloads/Bootleg-YouTube-Service.zip) is retained for reference, not required for the live site.
 - The [large-video Windows helper](tools/video-compressor/README.md) and [G4TCH arcade preview](demos/g4tch-arcade/README.md) have their own documentation.
 
 ## Publish and verify

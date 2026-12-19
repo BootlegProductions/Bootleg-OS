@@ -1,5 +1,9 @@
 # Bootleg OS changelog
 
+## 19 December 2026
+
+- **YouTube Downloader:** Added a no-account online mode for permitted links. Downloads are capped at 10 minutes and 80 MB; the Windows helper remains available as a fallback. Yarn is unchanged.
+
 ## 17 December 2026
 
 - Added cookie-free Cloudflare traffic analytics for public portfolio pages, with a browser opt-out and support for privacy signals. Refreshed the shared script version so existing browser caches pick up the privacy control.
