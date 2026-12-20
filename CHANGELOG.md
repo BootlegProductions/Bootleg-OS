@@ -1,5 +1,9 @@
 # Bootleg OS changelog
 
+## 20 December 2026
+
+- **YouTube Downloader:** Removed legacy helper instructions from the online page, shortened the download form and added an optional permissions notice. The Windows helper still works through its existing fallback address.
+
 ## 19 December 2026
 
 - **YouTube Downloader:** Added a no-account online mode for permitted links. Downloads are capped at 10 minutes and 80 MB; the Windows helper remains available as a fallback. Yarn is unchanged.

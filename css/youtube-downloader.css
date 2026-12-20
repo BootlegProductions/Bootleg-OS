@@ -1,0 +1,51 @@
+.download-notice-row,
+.download-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.download-notice-row p,
+.download-limit {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.download-limit {
+  margin-top: 1rem;
+}
+
+.download-notice-row[hidden],
+#yt-cancel[hidden],
+#yt-download[hidden] {
+  display: none;
+}
+
+dialog.download-notice {
+  box-sizing: border-box;
+  inline-size: min(32rem, calc(100% - 2rem));
+  max-block-size: calc(100% - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  background: #16172b;
+  color: #f3eefb;
+}
+
+dialog.download-notice:not([open]) {
+  display: none;
+}
+
+dialog.download-notice::backdrop {
+  background: rgb(8 9 20 / 78%);
+}
+
+.download-notice h2 {
+  margin-top: 0.35rem;
+}
+
+.download-notice .download-actions {
+  justify-content: flex-end;
+  margin-top: 1.25rem;
+}

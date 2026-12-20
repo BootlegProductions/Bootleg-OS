@@ -1,101 +1,182 @@
 (() => {
- const form=document.querySelector('#yt-form'),status=document.querySelector('#yt-status'),start=document.querySelector('#yt-start'),cancel=document.querySelector('#yt-cancel'),progress=document.querySelector('#yt-progress'),download=document.querySelector('#yt-download');
- const helperCheck = document.getElementById('yt-check-helper');
- const helperStatus = document.getElementById('yt-helper-status');
- let api='http://127.0.0.1:47832',job,stopped=false;
- let checkingHelper;
- let local=true;
- let hostedApi;
- try {
-  const url = new URL(window.BOOTLEG_DOWNLOAD_API);
-  if (url.protocol === 'https:') hostedApi = url.origin;
- } catch {
-  // An empty setting leaves the original Windows helper unchanged.
- }
- const useWindows = new URLSearchParams(window.location.search).get('local') === '1';
- if (hostedApi && !useWindows) {
-  api = hostedApi;
-  local = false;
- }
- if (hostedApi) {
-  const modeSwitch = document.querySelector('#yt-mode-switch');
-  const modeLink = document.querySelector('#yt-mode-link');
-  modeSwitch.hidden = false;
-  if (local) {
-   modeLink.href = window.location.pathname;
-   modeLink.textContent = 'Switch back to the online downloader';
+  const element = id => document.getElementById(id);
+  const form = element('yt-form');
+  const status = element('yt-status');
+  const start = element('yt-start');
+  const cancel = element('yt-cancel');
+  const progress = element('yt-progress');
+  const fileLink = element('yt-download');
+  const title = element('yt-title');
+  const format = element('yt-format');
+  const quality = element('yt-quality');
+  const helperCheck = element('yt-check-helper');
+  const helperStatus = element('yt-helper-status');
+  const helperUpdate = element('yt-helper-update');
+  const notice = element('yt-notice');
+  const openNotice = element('yt-open-notice');
+
+  let hostedApi;
+  try {
+    const url = new URL(window.BOOTLEG_DOWNLOAD_API);
+    if (url.protocol === 'https:') hostedApi = url.origin;
+  } catch {
+    // An unset online address leaves the Windows helper available.
   }
- }
- async function request(path,options={}){const r=await fetch(api+path,{...options,signal: options.signal ?? AbortSignal.timeout(25000)});const data=await r.json();if(!r.ok)throw Error(data.error||'The download service is unavailable.');return data}
- function checkHelper() {
-  if (!checkingHelper) {
-   checkingHelper = (async () => {
-    helperStatus.textContent = 'Checking Bootleg Helper on this computer…';
-    helperCheck.disabled = true;
+
+  const useWindows = new URLSearchParams(window.location.search).get('local') === '1';
+  const local = !hostedApi || useWindows;
+  const api = local ? 'http://127.0.0.1:47832' : hostedApi;
+  let checkingHelper;
+  let currentJob;
+
+  async function request(path, options = {}) {
+    const response = await fetch(api + path, {
+      ...options,
+      signal: options.signal ?? AbortSignal.timeout(25000)
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data) {
+      const unavailable = local
+        ? 'The Windows helper did not respond. Check its connection.'
+        : 'The online downloader is temporarily unavailable. Try again shortly.';
+      throw Error(data?.error || unavailable);
+    }
+    return data;
+  }
+
+  async function checkHelper() {
+    if (!checkingHelper) {
+      helperStatus.textContent = 'Checking the Windows helper…';
+      helperCheck.disabled = true;
+      checkingHelper = request('/health', {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(8000)
+      }).then(health => {
+        if (!health.localHelper) throw Error('Wrong service');
+        helperUpdate.hidden = (health.helperVersion || 1) >= 2;
+        helperStatus.textContent = 'Windows helper connected.';
+        return true;
+      }).catch(() => {
+        helperStatus.textContent = 'Start the Windows helper and allow local access if prompted.';
+        return false;
+      }).finally(() => {
+        helperCheck.disabled = false;
+        checkingHelper = null;
+      });
+    }
+    return checkingHelper;
+  }
+
+  if (local) {
+    element('yt-local-setup').hidden = false;
+    element('yt-download-limits').textContent = 'Up to 30 minutes and 250 MB in Windows mode.';
+    helperCheck.addEventListener('click', checkHelper);
+  } else {
+    element('yt-public-info').hidden = false;
+    quality.querySelector('option[value="1080"]').remove();
+    start.setAttribute('aria-describedby', 'yt-download-permission');
+    // The notice does not store consent, submit a job, or prevent a later download.
+    openNotice.addEventListener('click', () => notice.showModal());
+    notice.addEventListener('close', () => openNotice.focus());
+  }
+
+  start.disabled = false;
+  format.addEventListener('change', () => {
+    quality.disabled = format.value === 'mp3';
+  });
+
+  cancel.addEventListener('click', () => {
+    if (!currentJob?.id) return;
+    const job = currentJob;
+    currentJob = null;
+    job.controller.abort();
+    status.textContent = 'Download cancelled.';
+    cancel.hidden = true;
+    progress.hidden = true;
+    start.disabled = false;
+    request('/jobs/' + job.id, {method: 'DELETE'}).catch(() => {});
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (currentJob) return;
+
+    const job = {controller: new AbortController()};
+    const signal = AbortSignal.any([job.controller.signal, AbortSignal.timeout(240000)]);
+    currentJob = job;
+    start.disabled = true;
+    fileLink.hidden = true;
+    cancel.hidden = true;
+    progress.hidden = false;
+    progress.removeAttribute('value');
+    status.textContent = 'Checking video…';
+    title.textContent = '';
 
     try {
-     const health = await request('/health', {
-      cache: 'no-store',
-      signal: AbortSignal.timeout(8000)
-     });
-     if (!health.localHelper) {
-      throw new Error('The local service did not identify itself as Bootleg Helper.');
-     }
-     const update = document.getElementById('yt-helper-update');
-     if (update) update.hidden = (health.helperVersion || 1) >= 2;
-     helperStatus.textContent = 'Bootleg Helper is connected. This checks the connection, not whether YouTube will accept a specific video.';
-     return true;
-    } catch {
-     helperStatus.textContent = 'Could not reach Bootleg Helper. On your Windows PC, start the helper and allow local network access if your browser asks.';
-     return false;
+      if (local && !await checkHelper()) {
+        throw Error('The Windows helper is not connected.');
+      }
+
+      const checkingStarted = performance.now();
+      status.textContent = 'Checking video on YouTube…';
+      const data = await request('/jobs', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        signal: AbortSignal.any([signal, AbortSignal.timeout(25000)]),
+        body: JSON.stringify({
+          url: element('yt-url').value,
+          format: format.value,
+          quality: quality.value,
+          // In online mode the form explains the confirmation beside Download.
+          authorized: !local
+        })
+      });
+      job.id = data.id;
+      cancel.hidden = false;
+
+      while (currentJob === job) {
+        const next = await request('/jobs/' + job.id, {
+          signal: AbortSignal.any([signal, AbortSignal.timeout(25000)])
+        });
+        if (currentJob !== job) return;
+        title.textContent = next.title || '';
+        if (next.status === 'failed') throw Error(next.error);
+        if (next.status === 'cancelled') {
+          status.textContent = 'Download cancelled.';
+          progress.hidden = true;
+          return;
+        }
+        if (next.status === 'ready') {
+          progress.value = 100;
+          status.textContent = 'Ready to save.';
+          fileLink.href = api + '/jobs/' + job.id + '/file';
+          fileLink.hidden = false;
+          return;
+        }
+        if (next.status === 'checking') {
+          status.textContent = performance.now() - checkingStarted > 8000
+            ? 'Still checking formats…' : 'Checking video on YouTube…';
+        } else if (next.status === 'converting') {
+          status.textContent = 'Converting…';
+        } else {
+          status.textContent = 'Downloading… ' + Math.round(next.progress || 0) + '%';
+        }
+        if (next.progress) progress.value = next.progress;
+
+        await new Promise(resolve => setTimeout(resolve, next.status === 'checking' ? 500 : 900));
+      }
+    } catch (error) {
+      if (currentJob !== job) return;
+      status.textContent = error instanceof TypeError || error.name === 'TimeoutError'
+        ? local ? 'Could not connect to the Windows helper.' : 'Could not connect to the online downloader. Try again shortly.'
+        : error.message;
+      progress.hidden = true;
     } finally {
-     helperCheck.disabled = false;
+      if (currentJob === job) {
+        currentJob = null;
+        start.disabled = false;
+        cancel.hidden = true;
+      }
     }
-   })().finally(() => {
-    checkingHelper = null;
-   });
-  }
-
-  return checkingHelper;
- }
-
- helperCheck.closest('.app-helper-check').hidden = !local;
- const permission = document.querySelector('#yt-authorized');
- const qualityControl = document.querySelector('#yt-quality');
- if (!local) {
-  document.querySelector('#yt-local-setup').style.display = 'none';
-  document.querySelector('#yt-public-permission').hidden = false;
-  permission.required = true;
-  qualityControl.querySelector('option[value="1080"]').remove();
-  document.querySelector('#yt-download-limits').textContent =
-   'Public downloads: MP4 up to 720p or MP3, 10 minutes and 80 MB maximum. Links expire after about 10 minutes.';
- }
- helperCheck.addEventListener('click', checkHelper);
- status.textContent=local?'Install Bootleg Helper once, then click Download.':'Paste a video link to begin.';
- start.disabled=false;
- document.querySelector('#yt-format').addEventListener('change',e=>{document.querySelector('#yt-quality').disabled=e.target.value==='mp3'});
- cancel.addEventListener('click',async()=>{stopped=true;try{await request('/jobs/'+job,{method:'DELETE'})}catch{}status.textContent='Download cancelled.';cancel.hidden=true;progress.hidden=true});
- form.addEventListener('submit',async e=>{
-  e.preventDefault();job=undefined;stopped=false;start.disabled=true;download.hidden=true;cancel.hidden=true;progress.hidden=false;progress.removeAttribute('value');status.textContent='Checking video…';document.querySelector('#yt-title').textContent='';
-  try{
-   const update=document.querySelector('#yt-helper-update');
-   if(update)update.hidden=true;
-   if(local){
-    status.textContent='Connecting to Bootleg Helper…';
-    if (!await checkHelper()) {
-     throw new Error('Bootleg Helper is not connected. See the connection check above.');
-    }
-   }
-   const checkingStarted=performance.now();
-   status.textContent='Checking video on YouTube…';
-   const data=await request('/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:document.querySelector('#yt-url').value,format:document.querySelector('#yt-format').value,quality:qualityControl.value,authorized:!local && permission.checked})});job=data.id;cancel.hidden=false;
-   while(!stopped){const j=await request('/jobs/'+job);if(stopped)return;document.querySelector('#yt-title').textContent=j.title||'';
-    if(j.status==='failed')throw Error(j.error);if(j.status==='cancelled'){status.textContent='Download cancelled.';break}
-    if(j.status==='ready'){progress.value=100;status.textContent=local ? 'Ready. Your file is available for 30 minutes from when you started.' : 'Ready. Save your file now before the link expires.';download.href=api+'/jobs/'+job+'/file';download.hidden=false;break}
-    status.textContent=j.status==='checking'?(performance.now()-checkingStarted>8000?'Still waiting for YouTube to list the available formats…':'Checking video on YouTube…'):j.status==='converting'?'Converting your file…':`Downloading… ${Math.round(j.progress)}%`;if(j.progress)progress.value=j.progress;
-    await new Promise(r=>setTimeout(r,j.status==='checking'?500:900));
-   }
-  }catch(error){if (!stopped) status.textContent = !local && (error instanceof TypeError || error.name === 'TimeoutError')
-    ? 'The public downloader could not connect. Please try again shortly.' : error.message;progress.hidden=true}finally{start.disabled=false;cancel.hidden=true}
- });
+  });
 })();
