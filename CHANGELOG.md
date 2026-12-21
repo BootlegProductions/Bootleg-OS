@@ -1,5 +1,9 @@
 # Bootleg OS changelog
 
+## 21 December 2026
+
+- **Bootleg.log:** Published a plain-English cryptocurrency guide with a live GBP tracker for Bitcoin, Ether and Dogecoin.
+
 ## 20 December 2026
 
 - **YouTube Downloader:** Removed legacy helper instructions from the online page, shortened the download form and added an optional permissions notice. The Windows helper still works through its existing fallback address.

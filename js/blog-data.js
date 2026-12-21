@@ -1,5 +1,14 @@
 window.BOOTLEG_BLOG_POSTS = [
   {
+    "title": "What is cryptocurrency? Mining, trading and live prices",
+    "date": "2026-12-21",
+    "category": "Technology",
+    "excerpt": "A plain-English guide to Bitcoin, Ether and Dogecoin: what they are, how mining works and what a trade actually costs. Includes live GBP prices.",
+    "href": "blog-pages/crypto-explained.html",
+    "image": "assets/blog/crypto/market-terminal.svg",
+    "icon": "LOG"
+  },
+  {
     "title": "Pokémon Emerald Deluxe: How I Modded a Real Cartridge",
     "date": "2026-12-09",
     "category": "Guides",
